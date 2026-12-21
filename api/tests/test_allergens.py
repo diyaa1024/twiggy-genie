@@ -21,6 +21,10 @@ from api.allergens import split_allergens
         ("fish", [], ["fish"]),
         ("citrus", [], ["citrus"]),
         ("  ", [], []),
+        # Phrases: known words inside them still count.
+        ("peanut butter", ["dairy", "peanut"], []),
+        ("shell fish", ["shellfish"], []),
+        ("peanut and sesame", ["peanut"], ["peanut_and_sesame"]),
     ],
 )
 def test_typed_allergies(typed, tracked, unverified):

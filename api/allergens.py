@@ -37,6 +37,7 @@ SYNONYMS: dict[str, set[str]] = {
     "shrimp": {"shellfish"},
     "crab": {"shellfish"},
     "lobster": {"shellfish"},
+    "shell_fish": {"shellfish"},
     # Unclear words map to everything they could mean, because blocking a safe
     # dish is a smaller mistake than allowing a dangerous one.
     "nut": {"peanut", "tree_nut"},
@@ -47,11 +48,31 @@ SYNONYMS: dict[str, set[str]] = {
 def split_allergens(words: list[str]) -> tuple[list[str], list[str]]:
     """Turn typed allergies into (ones we can check, ones we cannot)."""
     found: set[str] = set()
-    for word in words:
-        cleaned = _clean(word)
-        if cleaned:
-            found |= SYNONYMS.get(cleaned, {cleaned})
+    for typed in words:
+        found |= _meanings(typed)
     return sorted(found & TRACKED), sorted(found - TRACKED)
+
+
+def _meanings(typed: str) -> set[str]:
+    phrase = _clean(typed)
+    if not phrase:
+        return set()
+    if _is_known(phrase):
+        return SYNONYMS.get(phrase, {phrase})
+
+    # Not a phrase we know, so look inside it: "peanut butter" must still find peanut.
+    parts = [_clean(part) for part in phrase.split("_")]
+    known = [part for part in parts if _is_known(part)]
+    found = set().union(*(SYNONYMS.get(part, {part}) for part in known))
+    if len(known) < len(parts):
+        # Part of it is a mystery ("peanut and sesame"), so keep the whole phrase
+        # as unverified rather than silently dropping something.
+        found.add(phrase)
+    return found
+
+
+def _is_known(word: str) -> bool:
+    return word in TRACKED or word in SYNONYMS
 
 
 def _clean(word: str) -> str:
@@ -59,4 +80,4 @@ def _clean(word: str) -> str:
     singular = cleaned.removesuffix("s")
     # Only drop the "s" when that gives a word we know: "eggs" -> "egg".
     # Otherwise keep the word as typed ("citrus" must not become "citru").
-    return singular if singular in TRACKED or singular in SYNONYMS else cleaned
+    return singular if _is_known(singular) else cleaned
