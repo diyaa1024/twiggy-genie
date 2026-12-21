@@ -46,3 +46,12 @@ LOCALITIES: dict[str, dict[str, tuple[float, float]]] = {
 
 def find_coordinates(city: str, locality: str) -> tuple[float, float] | None:
     return LOCALITIES.get(city, {}).get(locality)
+
+
+def find_city(typed: str) -> str | None:
+    """Our spelling of a city, ignoring case and outer spaces."""
+    return next((city for city in LOCALITIES if city.lower() == typed.strip().lower()), None)
+
+
+def city_centre(city: str) -> tuple[str, tuple[float, float]]:
+    return next(iter(LOCALITIES[city].items()))

@@ -3,9 +3,13 @@
 from fastapi import FastAPI
 
 from api.auth_routes import router as auth_router
+from api.catalogue_routes import router as catalogue_router
+from api.eval_routes import router as eval_router
 
 app = FastAPI(title="Twiggy")
 app.include_router(auth_router)
+app.include_router(catalogue_router)
+app.include_router(eval_router)
 
 
 @app.get("/health")

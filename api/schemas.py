@@ -52,3 +52,85 @@ class ProfileOutput(BaseModel):
     default_budget: int | None
     city: str
     locality: str
+
+
+# --- Restaurants and menus ---
+
+
+class SearchFilters(BaseModel):
+    query: str | None = Field(
+        default=None, max_length=100, description="Words in the dish name or cuisine"
+    )
+    restaurant_name: str | None = Field(default=None, max_length=100)
+    cuisine: str | None = Field(default=None, max_length=50)
+    veg_only: bool = False
+    max_price: int | None = Field(default=None, gt=0, description="Highest price for one dish")
+    min_rating: float | None = Field(default=None, ge=0, le=5, description="Restaurant rating")
+    max_eta_minutes: int | None = Field(default=None, gt=0)
+    min_spice: int | None = Field(default=None, ge=0, le=5)
+    max_spice: int | None = Field(default=None, ge=0, le=5)
+    limit: int = Field(default=10, ge=1, le=20)
+
+
+class DishOutput(BaseModel):
+    id: str
+    name: str
+    veg_type: Literal["veg", "egg", "nonveg"]
+    jain_friendly: bool
+    spice_level: int
+    allergens: list[str] | None
+    price: int
+    rating: float
+    eta_minutes: int | None = Field(description="Null if this restaurant is in another city")
+    allowed_for_you: bool
+    blocked_reason: str | None
+    cannot_verify: list[str] = Field(
+        description="Your allergies that restaurants do not declare, so we cannot check them"
+    )
+
+
+class RestaurantOutput(BaseModel):
+    id: str
+    name: str
+    city: str
+    cuisine: str
+    rating: float
+    price_band: int
+    open_hours: str
+    accepting_orders: bool
+    closed_reason: str | None
+    delivers_to_you: bool
+
+
+class SearchResult(RestaurantOutput):
+    fastest_eta_minutes: int
+    matching_dish_count: int = Field(description="Dishes that fit the search and are safe for you")
+    top_dishes: list[DishOutput] = Field(description="The best-rated matching dishes")
+
+
+class SearchOutput(BaseModel):
+    restaurants: list[SearchResult]
+    total_restaurants: int = Field(description="How many matched, including any beyond the limit")
+    hidden_dish_count: int = Field(
+        description="Dishes that fit the search but are not allowed for you"
+    )
+    hidden_reasons: list[str]
+
+
+class MenuOutput(BaseModel):
+    restaurant: RestaurantOutput
+    dishes: list[DishOutput]
+
+
+# --- Eval tokens: this shape is fixed by the assignment ---
+
+
+class EvalTokenInput(BaseModel):
+    diet: Diet
+    allergens: list[AllergyWord] = Field(default=[], max_length=20)
+    city: str
+    budget: int | None = Field(default=None, gt=0, le=100_000)
+
+
+class EvalTokenOutput(BaseModel):
+    token: str
