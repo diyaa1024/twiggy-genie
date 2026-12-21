@@ -1,7 +1,7 @@
 # Twiggy Genie
 
 Food ordering for AI assistants: a Commerce API, an MCP server and the Genie chat app.
-Work in progress. So far: accounts, restaurant search, menus and eval tokens.
+Work in progress. So far: accounts, restaurant search, menus, carts and eval tokens.
 
 ## Local setup (Windows, PowerShell)
 

@@ -119,6 +119,35 @@ Entries marked "planned" are designed but not built yet.
   and peanut dishes would have been allowed with a warning. Now known words inside a phrase count,
   and anything not understood is kept as unverified rather than dropped.
 
+## Cart (22 Dec 2026)
+
+### The whole cart is checked on every change
+- `check_cart` checks each dish, then the delivery city, opening hours and the stated limit.
+  Previewing and placing an order will call the same function again.
+- **Why check again:** the profile, menu or time can change after a dish was added.
+- Removing a dish is always allowed, or a user could get stuck with a blocked cart.
+
+### The stated limit is saved even when the change is refused
+- **Problem it solves:** "₹343 is over the ₹300 limit" is refused, then the assistant tries a ₹320
+  dish without mentioning the limit. If the limit had not been saved, that would go through.
+- It lasts until the order is placed or a new limit is given.
+
+### `add_to_cart` can also set or remove
+- The assignment fixes the tool names and none of them edits or removes. So `mode="set"` makes the
+  quantity exact ("make it two"), and quantity 0 removes the dish.
+- **Alternative:** extra tools. Rejected because the brief asks for exactly these names.
+
+### One restaurant per cart
+- Adding from another restaurant is refused unless `start_new_cart` is sent, so an assistant cannot
+  empty a cart by accident.
+
+### Simultaneous changes take turns
+- The cart row is locked while it changes. I tested this by removing the lock: 24 "add one" calls at
+  the same moment left only 13 in the cart.
+
+### No cart ids in the API
+- The cart always comes from the logged-in user, so there is no id for another user to guess.
+
 ## Known limitations
 
 - **An acknowledgement does not prove that a human agreed.** The model can see the total or the
@@ -129,3 +158,5 @@ Entries marked "planned" are designed but not built yet.
 - **The eval token rate limit is per address and in memory.** It resets on restart. Behind the
   host's proxy it needs the real client address, which must be set up when we deploy.
 - **Restaurant descriptions are not returned yet.** They wait for the prompt-injection filter.
+- **A model could raise the stated limit by sending a higher `max_total`.** The hint tells it not to,
+  but the server cannot know what the user really said. The usual budget and the 2,000 check still apply.
