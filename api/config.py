@@ -1,11 +1,22 @@
 """Settings from environment variables, plus fixed app constants."""
 
 import os
-from datetime import timedelta
+from datetime import timedelta, timezone
 
 # HS256 signs with a 32-byte hash, so a shorter secret would be the weakest link.
 MIN_JWT_SECRET_LENGTH = 32
 LOGIN_LIFETIME = timedelta(days=7)
+
+# India has one time zone and no daylight saving, so a fixed offset is enough.
+IST = timezone(timedelta(hours=5, minutes=30), "IST")
+
+# Delivery time = cooking + travel + handover. See docs/WALKTHROUGH_NOTES.md.
+RIDER_SPEED_KMH = 25
+HANDOVER_MINUTES = 3
+
+# How many eval tokens one address may create per minute. Our own eval run needs
+# about 40, so this stops abuse without getting in the way of testing.
+EVAL_TOKENS_PER_MINUTE = 60
 
 
 def database_url() -> str:
@@ -20,6 +31,11 @@ def jwt_secret() -> str:
     if len(secret) < MIN_JWT_SECRET_LENGTH:
         raise RuntimeError(f"JWT_SECRET must be at least {MIN_JWT_SECRET_LENGTH} characters")
     return secret
+
+
+def enforce_open_hours() -> bool:
+    """Set ENFORCE_OPEN_HOURS=false to go by the dataset's is_open flag alone."""
+    return os.environ.get("ENFORCE_OPEN_HOURS", "true").lower() != "false"
 
 
 def _required(name: str) -> str:
