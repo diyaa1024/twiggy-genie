@@ -14,3 +14,6 @@ node_modules/
 
 # Dataset is downloaded by a script, not committed
 data/raw/
+
+# Project-only local Postgres
+.pgdata/
