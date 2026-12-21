@@ -159,4 +159,4 @@ Entries marked "planned" are designed but not built yet.
   host's proxy it needs the real client address, which must be set up when we deploy.
 - **Restaurant descriptions are not returned yet.** They wait for the prompt-injection filter.
 - **A model could raise the stated limit by sending a higher `max_total`.** The hint tells it not to,
-  but the server cannot know what the user really said. The usual budget and the 2,000 check still apply.
+  but the server cannot know what the user really said. The usual budget and 2,000 checks will still apply once ordering is built.
