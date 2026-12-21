@@ -1,0 +1,10 @@
+# Never copy secrets, local data or installed packages into the image.
+.env
+.env.*
+!.env.example
+.git
+.venv
+.pgdata
+data/raw
+**/__pycache__
+.pytest_cache
