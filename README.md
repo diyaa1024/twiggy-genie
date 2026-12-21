@@ -1,7 +1,7 @@
 # Twiggy Genie
 
 Food ordering for AI assistants: a Commerce API, an MCP server and the Genie chat app.
-Work in progress. So far: the database, the dataset loader, and sign-up, login and profiles.
+Work in progress. So far: accounts, restaurant search, menus and eval tokens.
 
 ## Local setup (Windows, PowerShell)
 
@@ -31,6 +31,18 @@ You need [uv](https://docs.astral.sh/uv/) and Postgres 16.
    ```
 
    Then open http://127.0.0.1:8000/docs.
+
+## Get a test token
+
+Creates a new user with this profile. `allergens` and `budget` are optional.
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/eval/token \
+  -H "Content-Type: application/json" \
+  -d '{"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500}'
+```
+
+It returns `{"token": "..."}`, to be used as the bearer token for `/mcp` (not built yet).
 
 ## Tests
 

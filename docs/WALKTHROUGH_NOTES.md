@@ -87,6 +87,38 @@ Entries marked "planned" are designed but not built yet.
 - The schema uses arrays and a partial unique index, which SQLite handles differently or not at all.
 - Each test runs inside a transaction that is undone at the end, so tests cannot affect each other.
 
+## Search, menus and eval tokens (22 Dec 2026)
+
+### One function decides whether a dish is allowed
+- `check_dish` in `api/guardrails.py` returns the broken rule and a readable reason, or nothing.
+  Search and menus use it now; the cart and ordering steps will call the same function.
+- **Why:** if each step had its own copy, one would eventually be out of date.
+
+### Search filters run in Python, not SQL
+- **Why:** a city has only 500 dishes, and SQL filters would need a second copy of the safety rules.
+- **Trade-off:** it reads the whole city on every search (about 20 ms locally). With many more
+  dishes, the price, spice and cuisine filters should move into SQL first.
+
+### Search says what it hid
+- It returns only safe dishes, plus how many matching dishes were hidden and why. An assistant can
+  then say "every prawn curry contains shellfish" instead of "nothing found".
+- An empty result with nothing hidden means the city does not sell it at all.
+
+### Words are compared whole
+- A substring search for "egg" also finds "veg". `api/words.py` compares whole words and ignores a
+  plural "s". **Limitation:** it does not correct spelling.
+- `query` ignores restaurant names, because they mislead: "Biryani Hub 96" serves seafood.
+  There is a separate `restaurant_name` filter.
+
+### MCP tokens are hashed with SHA-256, passwords with argon2
+- A slow hash protects something guessable, like a password. A 256-bit random token cannot be
+  guessed, so a fast hash is enough and keeps every MCP call quick.
+
+### A gap I found and fixed: "peanut butter"
+- The first version only knew exact words, so a "peanut butter" allergy was stored as unverified
+  and peanut dishes would have been allowed with a warning. Now known words inside a phrase count,
+  and anything not understood is kept as unverified rather than dropped.
+
 ## Known limitations
 
 - **An acknowledgement does not prove that a human agreed.** The model can see the total or the
@@ -94,3 +126,6 @@ Entries marked "planned" are designed but not built yet.
   Genie checks for a real user "yes" in code, but we cannot force an outside MCP client to do so.
 - **16 of the 40 sample intents cannot be met literally:** 7 ask for food not sold in that city and
   9 are blocked by the user's allergy. Genie must offer honest alternatives.
+- **The eval token rate limit is per address and in memory.** It resets on restart. Behind the
+  host's proxy it needs the real client address, which must be set up when we deploy.
+- **Restaurant descriptions are not returned yet.** They wait for the prompt-injection filter.
