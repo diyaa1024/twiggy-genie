@@ -1,0 +1,16 @@
+# Secrets: only .env.example is ever committed
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Node
+node_modules/
+.next/
+
+# Dataset is downloaded by a script, not committed
+data/raw/
