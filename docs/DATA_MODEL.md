@@ -1,4 +1,6 @@
-# Data model (proposal, awaiting approval)
+# Data model
+
+Approved 22 Dec 2026. The tables are defined in `api/models.py`.
 
 Money is whole rupees (`int`), as in the dataset. Times are stored in UTC and shown in IST.
 

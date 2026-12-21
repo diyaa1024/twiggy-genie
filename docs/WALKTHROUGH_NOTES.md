@@ -56,6 +56,37 @@ Entries marked "planned" are designed but not built yet.
 - No MCP tool accepts a delivery address, so the address attack has nothing to act on.
 - **Alternative:** truncate the text, which could leave part of the attack in place.
 
+## Database, loader and login (22 Dec 2026)
+
+### Two kinds of token
+- **Web login:** a signed JWT that lasts 7 days. The server needs no lookup table to check it.
+- **MCP:** a random token whose hash is stored in `mcp_tokens` (the table exists, issuing is next).
+- **Trade-off:** a JWT cannot be cancelled early without extra work, but an MCP token can be
+  revoked. That suits tokens people paste into other apps.
+
+### Passwords: argon2
+- It is deliberately slow and memory-heavy, so guessing from a leaked database is expensive.
+- **Alternative:** bcrypt, which is also fine but ignores everything past 72 bytes.
+
+### The database enforces the rules that must never break
+- One active cart per user, one order per confirmation, positive prices and quantities.
+- **Why not only in Python:** two requests at the same moment can both pass a Python check. They
+  cannot both pass a database rule. Sign-up relies on the same idea for duplicate emails.
+
+### Allergy words: unclear ones map to everything they could mean
+- "nuts" becomes peanut and tree_nut; "seafood" becomes shellfish plus unverified fish.
+- **Why:** blocking a safe dish is a smaller mistake than allowing a dangerous one.
+- Allergy words may hold only letters, spaces and hyphens, up to 30 characters. They are later shown
+  to AI models, so this leaves little room for hidden instructions.
+
+### The loader treats the dataset as untrusted
+- It checks the file's SHA-256, then refuses missing, extra or wrongly typed fields and unknown
+  allergens. Stopping is safer than loading a dish whose allergen the guardrails would not see.
+
+### Tests use real Postgres, not SQLite
+- The schema uses arrays and a partial unique index, which SQLite handles differently or not at all.
+- Each test runs inside a transaction that is undone at the end, so tests cannot affect each other.
+
 ## Known limitations
 
 - **An acknowledgement does not prove that a human agreed.** The model can see the total or the

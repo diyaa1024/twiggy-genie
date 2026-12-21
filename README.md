@@ -1,0 +1,39 @@
+# Twiggy Genie
+
+Food ordering for AI assistants: a Commerce API, an MCP server and the Genie chat app.
+Work in progress. So far: the database, the dataset loader, and sign-up, login and profiles.
+
+## Local setup (Windows, PowerShell)
+
+You need [uv](https://docs.astral.sh/uv/) and Postgres 16.
+
+1. Create a separate database server for this project. It allows local connections without a
+   password, so use it only for development.
+
+   ```powershell
+   & "C:\Program Files\PostgreSQL\16\bin\initdb.exe" -D .pgdata -U twiggy --auth=trust --encoding=UTF8 --locale=C
+   & "C:\Program Files\PostgreSQL\16\bin\pg_ctl.exe" -D .pgdata -l .pgdata\server.log -o "-p 54329 -c listen_addresses=127.0.0.1" start
+   & "C:\Program Files\PostgreSQL\16\bin\createdb.exe" -h 127.0.0.1 -p 54329 -U twiggy twiggy_dev
+   & "C:\Program Files\PostgreSQL\16\bin\createdb.exe" -h 127.0.0.1 -p 54329 -U twiggy twiggy_test
+   ```
+
+   After a restart, only the second line is needed.
+
+2. Copy `.env.example` to `.env` and set `JWT_SECRET`.
+
+3. Create the tables, load the data and start the API:
+
+   ```powershell
+   uv run --env-file .env alembic upgrade head
+   uv run python -m data.download_dataset
+   uv run --env-file .env python -m data.seed
+   uv run --env-file .env uvicorn api.main:app --reload
+   ```
+
+   Then open http://127.0.0.1:8000/docs.
+
+## Tests
+
+```powershell
+uv run pytest
+```
