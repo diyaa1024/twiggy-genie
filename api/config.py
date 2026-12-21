@@ -14,6 +14,9 @@ IST = timezone(timedelta(hours=5, minutes=30), "IST")
 RIDER_SPEED_KMH = 25
 HANDOVER_MINUTES = 3
 
+# The most of one dish an order may have. Catches slips like 100 instead of 10.
+MAX_QUANTITY = 50
+
 # How many eval tokens one address may create per minute. Our own eval run needs
 # about 40, so this stops abuse without getting in the way of testing.
 EVAL_TOKENS_PER_MINUTE = 60

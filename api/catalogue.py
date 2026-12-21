@@ -68,7 +68,7 @@ def get_menu(
         return None
     dishes = sorted(restaurant.dishes, key=lambda dish: dish.id)
     return MenuOutput(
-        restaurant=RestaurantOutput(**_restaurant_fields(restaurant, profile, now)),
+        restaurant=RestaurantOutput(**restaurant_fields(restaurant, profile, now)),
         dishes=[_dish_output(dish, profile) for dish in dishes],
     )
 
@@ -109,14 +109,14 @@ def _result(
 ) -> SearchResult:
     best_first = sorted(dishes, key=lambda dish: (-dish.rating, dish.price, dish.id))
     return SearchResult(
-        **_restaurant_fields(restaurant, profile, now),
+        **restaurant_fields(restaurant, profile, now),
         fastest_eta_minutes=min(dish.eta_minutes for dish in dishes),
         matching_dish_count=len(dishes),
         top_dishes=best_first[:TOP_DISHES],
     )
 
 
-def _restaurant_fields(restaurant: Restaurant, profile: Profile, now: datetime) -> dict:
+def restaurant_fields(restaurant: Restaurant, profile: Profile, now: datetime) -> dict:
     # The description is left out until the prompt-injection filter exists.
     reason = closed_reason(restaurant, now)
     return {
@@ -144,16 +144,16 @@ def _dish_output(dish: Dish, profile: Profile) -> DishOutput:
         allergens=dish.allergens,
         price=dish.price,
         rating=dish.rating,
-        eta_minutes=_eta(dish, profile),
+        eta_minutes=eta_from(dish.restaurant, dish.prep_minutes, profile),
         allowed_for_you=block is None,
         blocked_reason=block.reason if block else None,
         cannot_verify=profile.unverified_allergens,
     )
 
 
-def _eta(dish: Dish, profile: Profile) -> int | None:
-    restaurant = dish.restaurant
+def eta_from(restaurant: Restaurant, prep_minutes: int, profile: Profile) -> int | None:
+    """Minutes to the user's address, or None if the restaurant is in another city."""
     if restaurant.city != profile.city:
         return None
     km = distance_km(restaurant.lat, restaurant.lng, profile.lat, profile.lng)
-    return eta_minutes(dish.prep_minutes, km)
+    return eta_minutes(prep_minutes, km)

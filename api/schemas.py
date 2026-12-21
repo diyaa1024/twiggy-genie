@@ -1,8 +1,10 @@
 """Shapes of the JSON that the API accepts and returns."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, model_validator
+
+from api.config import MAX_QUANTITY
 
 Diet = Literal["veg", "jain", "eggetarian", "nonveg"]
 
@@ -120,6 +122,69 @@ class SearchOutput(BaseModel):
 class MenuOutput(BaseModel):
     restaurant: RestaurantOutput
     dishes: list[DishOutput]
+
+
+# --- Cart ---
+
+
+class CartChange(BaseModel):
+    dish_id: str = Field(max_length=20)
+    quantity: int = Field(default=1, ge=0, le=MAX_QUANTITY)
+    mode: Literal["add", "set"] = Field(
+        default="add",
+        description="'add' adds this many more. 'set' makes the quantity exactly this; 0 removes it.",
+    )
+    max_total: int | None = Field(
+        default=None,
+        gt=0,
+        description="The user's limit for the whole order, such as 'under 300'. "
+        "The cart remembers it until the order is placed or a new limit is given.",
+    )
+    start_new_cart: bool = Field(
+        default=False, description="Empty the cart first, to switch to another restaurant"
+    )
+
+    @model_validator(mode="after")
+    def adding_zero_is_a_mistake(self) -> Self:
+        if self.mode == "add" and self.quantity == 0:
+            raise ValueError("To remove a dish, use mode 'set' with quantity 0.")
+        return self
+
+
+class CartItemOutput(BaseModel):
+    dish_id: str
+    name: str
+    veg_type: Literal["veg", "egg", "nonveg"]
+    spice_level: int
+    allergens: list[str] | None
+    unit_price: int
+    quantity: int
+    line_total: int
+
+
+class CartOutput(BaseModel):
+    restaurant: RestaurantOutput | None = Field(description="Null when the cart is empty")
+    items: list[CartItemOutput]
+    total: int
+    max_total: int | None = Field(description="The limit stated for this order, if any")
+    over_default_budget_by: int | None = Field(
+        description="How far the total is over the user's usual budget, if it is"
+    )
+    eta_minutes: int | None
+    problem: str | None = Field(description="Why this cart cannot be ordered right now, if so")
+    cannot_verify: list[str] = Field(
+        description="Your allergies that restaurants do not declare, so we cannot check them"
+    )
+
+
+class ErrorDetail(BaseModel):
+    code: str
+    message: str
+    hint: str
+
+
+class ErrorOutput(BaseModel):
+    error: ErrorDetail
 
 
 # --- Eval tokens: this shape is fixed by the assignment ---

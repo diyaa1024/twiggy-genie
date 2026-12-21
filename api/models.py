@@ -156,6 +156,7 @@ class Cart(Base):
     status: Mapped[str] = mapped_column(server_default="active")
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
 
+    restaurant: Mapped[Restaurant] = relationship()
     items: Mapped[list["CartItem"]] = relationship(cascade="all, delete-orphan")
 
 

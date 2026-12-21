@@ -1,8 +1,16 @@
-"""Safety rules. The only place that decides whether a dish is allowed for a user."""
+"""Safety rules. The only place that decides whether a dish or a cart is allowed.
+
+`check_cart` runs at every step that leads to an order, and never trusts that an
+earlier step already checked.
+"""
 
 from dataclasses import dataclass
+from datetime import datetime
 
-from api.models import Dish, Profile
+from sqlalchemy.orm import Session
+
+from api.models import Dish, GuardrailEvent, Profile, Restaurant, User
+from api.opening_hours import closed_reason
 from api.words import words
 
 DIET_NAMES = {"veg": "vegetarian", "jain": "Jain", "eggetarian": "eggetarian"}
@@ -12,6 +20,56 @@ DIET_NAMES = {"veg": "vegetarian", "jain": "Jain", "eggetarian": "eggetarian"}
 class Block:
     rule: str
     reason: str
+    dish_id: str | None = None
+
+
+def cart_total(quantities: dict[Dish, int]) -> int:
+    return sum(dish.price * quantity for dish, quantity in quantities.items())
+
+
+def check_cart(
+    restaurant: Restaurant,
+    quantities: dict[Dish, int],
+    max_total: int | None,
+    profile: Profile,
+    now: datetime,
+) -> Block | None:
+    """The first rule this cart breaks for this user, or None if it may go ahead."""
+    # Dishes first: "contains peanut" matters more to the user than "closed".
+    for dish in quantities:
+        block = check_dish(dish, profile)
+        if block:
+            return Block(block.rule, f"{dish.name} is not allowed: {block.reason}.", dish.id)
+
+    if restaurant.city != profile.city:
+        reason = f"{restaurant.name} is in {restaurant.city} and does not deliver to {profile.city}."
+        return Block("out_of_area", reason)
+
+    closed = closed_reason(restaurant, now)
+    if closed:
+        return Block("closed", f"{restaurant.name}: {closed}")
+
+    total = cart_total(quantities)
+    if max_total is not None and total > max_total:
+        reason = f"The total would be ₹{total:,}, which is ₹{total - max_total:,} over the ₹{max_total:,} limit."
+        return Block("over_budget", reason)
+    return None
+
+
+def record_block(
+    session: Session, user: User, tool: str, restaurant: Restaurant, block: Block
+) -> None:
+    """Log what was blocked and why, for the chat's explanations and the evals."""
+    session.add(
+        GuardrailEvent(
+            user_id=user.id,
+            tool=tool,
+            rule=block.rule,
+            dish_id=block.dish_id,
+            restaurant_id=restaurant.id,
+            reason=block.reason,
+        )
+    )
 
 
 def check_dish(dish: Dish, profile: Profile) -> Block | None:
