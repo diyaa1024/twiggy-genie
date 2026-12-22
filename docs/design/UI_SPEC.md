@@ -3,7 +3,20 @@
 Status: approved on 23 Dec 2026, and built in `web/`. The mock-up: open [ui-spec.html](ui-spec.html) in a browser.
 The screens are a mock-up with sample data. They do not call the API.
 
-## Layout
+## Pages
+
+Added after the first trial, because one chat screen was too empty to order from.
+
+| Page | What it is for |
+|---|---|
+| `/` | Ask Genie, or browse restaurants by cuisine or dish |
+| `/restaurant/{id}` | Menu with Add buttons. Dishes you can't eat are folded away, with the reason |
+| `/cart` | The slip: bill, checks, place order, then tracking |
+| `/orders` | Orders on their way, and past ones |
+| `/chat` | Genie, with the same slip beside it |
+| `/profile` | Diet, allergies, budget, address, log out |
+
+## Chat layout
 
 ```
 +--------------------------------------------------------------+
@@ -41,8 +54,8 @@ On a phone the slip sits in the chat, under Genie's reply. With no food chosen t
 
 | Component | Shows | Data from |
 |---|---|---|
-| Wish box | Question, input, three example wishes with pictures | none |
-| Illustrations | A thali, dosa, khichdi and lamp. Original inline SVG, start screen only | none |
+| Hero | Question, input, three example wishes with pictures | none |
+| Illustrations | A thali, dosa, khichdi and lamp. And one drawing per cuisine. Original inline SVG | none |
 | Message | What you and Genie said | `text` events |
 | Steps line | Tool calls, folded to one line | `tool_call_started`, `tool_call_finished` |
 | Slip | Bill, Constraint Receipt, confirm button | `preview` event and its `checks` |

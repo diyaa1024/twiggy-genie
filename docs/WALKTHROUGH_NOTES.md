@@ -291,15 +291,25 @@ Entries marked "planned" are designed but not built yet.
 
 ## Web app (23 Dec 2026)
 
-### One hook holds the whole chat
-- `web/lib/useGenie.ts` keeps the messages, the slip and every action. The components only draw.
-- **Alternative:** a state library such as Redux. Rejected: one page does not need one.
+### Two ways to order, one set of rules
+- You can ask Genie, or browse: home, menu, cart, checkout, orders. Both use the same cart.
+- Genie goes through the MCP tools. The buttons call the REST API. Both end in the same Python
+  functions, so the diet, allergy, budget and confirmation rules cannot differ.
+- "Place order" sends the confirmation id of the preview on screen. If anything changed since, the
+  server refuses and the page shows a new preview. It never reuses the old yes.
+- **Changed from the first version:** the buttons used to send "Yes" as a chat message. That failed
+  when the chat had been restarted but the slip was still on screen, so nothing could be ordered.
+- If you press the button and then also type "yes", the server refuses the second one. The
+  confirmation id works once.
 
-### Buttons send ordinary chat messages
-- "Place order" sends "Yes" (or the exact total, or "I accept the risk"). Tapping and typing go
-  through the same check in `confirm.py`, so there is no second way to order.
-- The + and - buttons change the cart directly, without the model. The server applies the same rules
-  and refuses with the same reasons. Afterwards the order must be reviewed again.
+### One hook holds the cart, the order and the chat
+- `web/lib/useGenie.ts` keeps them, and `components/Site.tsx` shares them with every page. It sits
+  above the pages, so moving between pages does not lose them.
+- **Alternative:** a state library such as Redux. Rejected: React's own context is enough here.
+
+### Refusals come with a way out, when there is one
+- Another restaurant's dish: "Empty it and start a new cart". Over your limit: "Raise my limit to ₹572".
+- Diet and allergy refusals have no such button, because nothing may override them.
 
 ### The page knows when Genie is waiting for a yes
 - The last event of each reply says so. If Genie is not waiting, the "Place order" button goes away.
@@ -315,7 +325,8 @@ Entries marked "planned" are designed but not built yet.
 - **Alternative:** an httpOnly cookie, which scripts cannot read. It would need CSRF protection.
 
 ### Refreshing the page
-- The cart and an active order come back, because they are in Postgres. The chat text does not.
+- The cart and an active order come back, because they are in Postgres. The chat text comes back from
+  sessionStorage, which the browser forgets when the tab is closed or you log out.
 
 ## Known limitations
 
