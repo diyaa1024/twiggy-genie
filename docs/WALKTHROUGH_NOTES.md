@@ -19,7 +19,12 @@ Entries marked "planned" are designed but not built yet.
    - **What it cannot do:** prove a human said yes. A model can call preview and then place.
      The id proves an up-to-date preview existed; the "wait for yes" is enforced in Genie's
      code (Day 3), and orders over ₹2,000 need the exact total sent back.
-2. **How does the agent decide to ask versus act?** To be written on Day 3.
+2. **How does the agent decide to ask versus act?** The model fills in a small form (`Wish`): what
+   the user said about dish, restaurant, preferences and limits. Then a plain Python rule in
+   `api/agent/clarify.py` decides. Genie asks only if the answer would change *what* gets ordered:
+   nothing said about the food ("something nice"), or "make it two" with an empty cart. Otherwise
+   it acts on the saved profile, because the preview still lets the user change anything. It never
+   asks the same question twice in a row.
 3. **One eval failure and what I changed.** To be written on Day 5, from a real failure.
 
 ## Decisions from the dataset inspection (22 Dec 2026)
@@ -224,7 +229,53 @@ Entries marked "planned" are designed but not built yet.
 - `/mcp` only answers requests addressed to localhost or to a name in `PUBLIC_HOSTS`. This must be
   set to the live domain when we deploy, or every MCP request is refused with a 421.
 
+## Genie, the agent (23 Dec 2026)
+
+### The model proposes, code disposes
+- Two steps use the model: `understand` (fill in the `Wish`) and `act` (search, fill the cart, ask
+  for a preview). The graph in `api/agent/graph.py` decides everything else.
+- The model is never given `place_order` or `cancel_order`. If it invents a call to them, Genie
+  refuses without contacting the server.
+- **Alternative:** LangGraph's ready-made agent with all eight tools and a prompt saying "always
+  confirm first". Rejected: a prompt is a request, and a fooled model can ignore it.
+
+### "Yes" is read by word matching, not by the model
+- Every word must be a known yes-word or filler, in English, Hindi or Hinglish. "Yes but make it
+  two" is a change, not a yes, and it cancels the old preview.
+- **Trade-off:** an unusual yes is missed and costs one more message. A yes that was never given
+  would cost money.
+- Bigger orders need the exact total typed. Allergies we cannot check need "I accept the risk".
+
+### The preview text is written by code
+- The total the user agrees to is copied from the server's preview, so the model cannot misquote it.
+
+### Limits typed in chat are enforced in code too
+- The server knows only the saved profile. When someone types "no soy" or "under 300",
+  `api/agent/stated_limits.py` checks every add to the cart and sets the spending limit itself.
+- **Limitation:** this relies on the model noticing the limit in the message. The saved profile does
+  not, so allergies belong in the profile.
+
+### The official MCP client instead of `langchain-mcp-adapters`
+- The plan named the adapters. Every release so far, up to 0.3.2, requires `mcp<2`, and it crashes
+  on import with the version our server uses. `api/agent/mcp_client.py` is about 80 lines on the
+  official client instead.
+- Genie still connects over HTTP with a bearer token, exactly like an outside client.
+- **Alternative:** move the server back to `mcp` 1.x. Rejected: that rebuilds a tested server to suit
+  a helper library.
+
+### Live replies use server-sent events (SSE)
+- One request in, a stream of small events out: text, tool calls, the preview, the placed order.
+- **Alternative:** WebSockets. They work in both directions, which chat does not need.
+- Genie's MCP token is created for each reply and deleted afterwards, even if the page is closed.
+
+### Tested with a scripted model
+- A stand-in replaces only the model, so the tests can play a fooled one, for free, every time.
+  They do not show how well Gemini understands people. The evals will.
+
 ## Known limitations
+
+- **Chats are kept in memory.** A restart forgets the conversation and any waiting preview, but not
+  carts or orders. LangGraph can save chats in Postgres if we need that.
 
 - **An acknowledgement does not prove that a human agreed.** The model can see the total or the
   allergen warning in the preview and repeat it. This stops careless calls, not a determined model.

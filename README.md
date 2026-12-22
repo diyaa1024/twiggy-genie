@@ -1,7 +1,7 @@
 # Twiggy Genie
 
 Food ordering for AI assistants: a Commerce API, an MCP server and the Genie chat app.
-Work in progress. So far: accounts, restaurant search, menus, carts, ordering with confirmation ids, order tracking, eval tokens and the MCP server.
+Work in progress. So far: accounts, restaurant search, menus, carts, ordering with confirmation ids, order tracking, eval tokens, the MCP server and Genie's chat API. The web app comes next.
 
 ## Local setup (Windows, PowerShell)
 
@@ -19,7 +19,8 @@ You need [uv](https://docs.astral.sh/uv/) and Postgres 16.
 
    After a restart, only the second line is needed.
 
-2. Copy `.env.example` to `.env` and set `JWT_SECRET`.
+2. Copy `.env.example` to `.env` and set `JWT_SECRET`. For chat, also set `GEMINI_API_KEY` (free from
+   [Google AI Studio](https://aistudio.google.com/apikey)). Everything else works without it.
 
 3. Create the tables, load the data and start the API:
 
@@ -46,6 +47,18 @@ It returns `{"token": "..."}`. Use it as the bearer token for the MCP server at
 `http://127.0.0.1:8000/mcp` (Streamable HTTP), which has eight tools: `search_restaurants`,
 `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order` and
 `cancel_order`.
+
+Try it with the official MCP Inspector (needs Node.js):
+
+```powershell
+npx -y @modelcontextprotocol/inspector --cli http://127.0.0.1:8000/mcp --transport http --header "Authorization: Bearer YOUR_TOKEN" --method tools/call --tool-name search_restaurants --tool-arg query=dosa
+```
+
+## Chat with Genie
+
+`POST /api/chat` with a login token and `{"conversation_id": "<any UUID>", "message": "..."}`.
+The reply is a stream of server-sent events: `text`, `tool_call_started`, `tool_call_finished`,
+`preview`, `order_placed`, `error` and `done`.
 
 ## Tests
 
