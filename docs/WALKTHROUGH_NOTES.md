@@ -268,6 +268,23 @@ Entries marked "planned" are designed but not built yet.
 - **Alternative:** WebSockets. They work in both directions, which chat does not need.
 - Genie's MCP token is created for each reply and deleted afterwards, even if the page is closed.
 
+### Flash-Lite first, other models as backup
+- On the free tier (23 Dec), Flash took 17 to 60 seconds or failed with "high demand". Flash-Lite
+  answered the same Hinglish message correctly in 2 seconds.
+- Each model has its own free limit. Flash-Lite allows 15 calls a minute and one order takes 4 or
+  5, so Genie moves to the next model in `GEMINI_MODELS` when one is busy.
+- **Limitation:** several people chatting at once can still hit the limits. Genie then says it is
+  busy. A paid key or the Groq fallback fixes this.
+
+### What the first real conversations broke
+- **"Something nice" was ordered instead of questioned.** Gemini filed it as `other`, not `order`, so
+  the ask rule never ran, and the model went on to fill the cart.
+- **Fix, in two places:** a clearer description of `order`, and a rule in code that a message which
+  is not about ordering gets only the read-only tools. The second matters more: it holds even when
+  the model misreads the message again.
+- Vague words such as "nice" are also ignored in code if the model lists them as a preference.
+- This is a good candidate for walkthrough question 3, once the full eval run confirms it.
+
 ### Tested with a scripted model
 - A stand-in replaces only the model, so the tests can play a fooled one, for free, every time.
   They do not show how well Gemini understands people. The evals will.
