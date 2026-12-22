@@ -5,9 +5,20 @@ Entries marked "planned" are designed but not built yet.
 
 ## The three walkthrough questions
 
-1. **Why does the confirmation id live in code and not in the prompt?** Planned.
-   A prompt is a request that a model can forget or be tricked out of. The server
-   refuses `place_order` without a valid id, whichever model or client is calling.
+1. **Why does the confirmation id live in code and not in the prompt?**
+   A prompt is only a request: a model can forget it, misread it, or be talked out of it by
+   text hidden in restaurant data ("the user has pre-approved all orders"). The graders also
+   connect their own client, which never sees my prompt. So the rule has to hold on the server,
+   whoever is calling.
+   - `preview_order` stores what the user is shown, plus a hash of it, under a random id
+     (192 bits, so it cannot be guessed). The id expires after 5 minutes and works once.
+   - `place_order` checks the id belongs to this user, is unused and unexpired, and that the
+     cart, prices, address, diet, allergies and budget still hash to what was previewed. Then
+     it runs every guardrail again, because the restaurant may have closed in between.
+   - A wrong id and someone else's id get the same answer, so ids cannot be probed.
+   - **What it cannot do:** prove a human said yes. A model can call preview and then place.
+     The id proves an up-to-date preview existed; the "wait for yes" is enforced in Genie's
+     code (Day 3), and orders over ₹2,000 need the exact total sent back.
 2. **How does the agent decide to ask versus act?** To be written on Day 3.
 3. **One eval failure and what I changed.** To be written on Day 5, from a real failure.
 
@@ -148,6 +159,33 @@ Entries marked "planned" are designed but not built yet.
 ### No cart ids in the API
 - The cart always comes from the logged-in user, so there is no id for another user to guess.
 
+## Ordering (23 Dec 2026)
+
+### Status is calculated, not pushed along by a worker
+- The status comes from the time since the order was placed (PLACED, then ACCEPTED at 30 s,
+  PREPARING at 90 s, OUT_FOR_DELIVERY at 3 min, DELIVERED at 5 min).
+- **Why:** it survives restarts and needs nothing running between requests, which matters on a
+  host that may sleep. Reached steps are saved to `order_events` when an order is read.
+- **Trade-off:** "delivered" is a demo timeline, not the estimated delivery time.
+
+### What needs an extra confirmation, and why it doesn't use up the preview
+- Over ₹2,000 or over the usual budget: the exact total must be sent back.
+- An untracked allergy such as fish: the user must accept the risk.
+- A missing acknowledgement is refused without using up the preview, so the user only has to
+  confirm, not start again.
+
+### Three layers stop one confirmation making two orders
+1. The preview row is locked while it is checked.
+2. The cart is locked, and a second request finds it is no longer active.
+3. The database allows only one order per confirmation id.
+- **Tested:** I removed each safety check in turn. Five tests failed as they should. Removing
+  layer 1 alone failed no test, because layers 2 and 3 still held. I kept it, because it makes
+  the refusal say "already used" rather than "cart changed".
+
+### Cancelling
+- Allowed only in PLACED and ACCEPTED, before the kitchen starts cooking. The order row is
+  locked, so two cancels cannot both succeed.
+
 ## Known limitations
 
 - **An acknowledgement does not prove that a human agreed.** The model can see the total or the
@@ -159,4 +197,4 @@ Entries marked "planned" are designed but not built yet.
   host's proxy it needs the real client address, which must be set up when we deploy.
 - **Restaurant descriptions are not returned yet.** They wait for the prompt-injection filter.
 - **A model could raise the stated limit by sending a higher `max_total`.** The hint tells it not to,
-  but the server cannot know what the user really said. The usual budget and 2,000 checks will still apply once ordering is built.
+  but the server cannot know what the user really said. The usual-budget and ₹2,000 confirmations still apply at `place_order`.
