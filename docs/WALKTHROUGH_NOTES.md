@@ -289,7 +289,38 @@ Entries marked "planned" are designed but not built yet.
 - A stand-in replaces only the model, so the tests can play a fooled one, for free, every time.
   They do not show how well Gemini understands people. The evals will.
 
+## Web app (23 Dec 2026)
+
+### One hook holds the whole chat
+- `web/lib/useGenie.ts` keeps the messages, the slip and every action. The components only draw.
+- **Alternative:** a state library such as Redux. Rejected: one page does not need one.
+
+### Buttons send ordinary chat messages
+- "Place order" sends "Yes" (or the exact total, or "I accept the risk"). Tapping and typing go
+  through the same check in `confirm.py`, so there is no second way to order.
+- The + and - buttons change the cart directly, without the model. The server applies the same rules
+  and refuses with the same reasons. Afterwards the order must be reviewed again.
+
+### The page knows when Genie is waiting for a yes
+- The last event of each reply says so. If Genie is not waiting, the "Place order" button goes away.
+
+### The site passes `/api` on to the Python API
+- The browser talks to one address, so the API needs no CORS rules.
+- **Bug found:** in production, Next.js compressed the live reply and delivered it in one piece after
+  9 seconds. The `no-transform` header fixed it. It never showed up in development.
+
+### The login token is kept in localStorage
+- **Trade-off:** simple, and it survives a refresh, but a script injected into the page could read it.
+  The app never renders HTML from the API or the model, which closes the usual way in.
+- **Alternative:** an httpOnly cookie, which scripts cannot read. It would need CSRF protection.
+
+### Refreshing the page
+- The cart and an active order come back, because they are in Postgres. The chat text does not.
+
 ## Known limitations
+
+- **The web app has no automated tests.** It is type-checked and linted, and I tried it by hand on
+  desktop and phone sizes.
 
 - **Chats are kept in memory.** A restart forgets the conversation and any waiting preview, but not
   carts or orders. LangGraph can save chats in Postgres if we need that.

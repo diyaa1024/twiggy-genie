@@ -1,6 +1,6 @@
 # Genie UI spec
 
-Status: waiting for approval. Try it: open [ui-spec.html](ui-spec.html) in a browser.
+Status: approved on 23 Dec 2026, and built in `web/`. The mock-up: open [ui-spec.html](ui-spec.html) in a browser.
 The screens are a mock-up with sample data. They do not call the API.
 
 ## Layout

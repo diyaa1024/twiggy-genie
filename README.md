@@ -1,7 +1,7 @@
 # Twiggy Genie
 
 Food ordering for AI assistants: a Commerce API, an MCP server and the Genie chat app.
-Work in progress. So far: accounts, restaurant search, menus, carts, ordering with confirmation ids, order tracking, eval tokens, the MCP server and Genie's chat API. The web app comes next.
+So far: accounts, restaurant search, menus, carts, ordering with confirmation ids, order tracking, eval tokens, the MCP server and the Genie web app.
 
 ## Local setup (Windows, PowerShell)
 
@@ -32,6 +32,18 @@ You need [uv](https://docs.astral.sh/uv/) and Postgres 16.
    ```
 
    Then open http://127.0.0.1:8000/docs.
+
+4. In a second terminal, start the web app (needs Node.js 20.9 or newer):
+
+   ```powershell
+   npm --prefix web install
+   npm --prefix web run dev
+   ```
+
+   Then open http://localhost:3000.
+
+If port 8000 is taken, add `--port 8020` to the uvicorn command, set
+`MCP_URL=http://127.0.0.1:8020/mcp` in `.env` and `API_URL=http://127.0.0.1:8020` in `web/.env.local`.
 
 ## Get a test token
 
