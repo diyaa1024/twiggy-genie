@@ -46,6 +46,8 @@ def session():
 @pytest.fixture
 def client(session):
     app.dependency_overrides[get_session] = lambda: session
-    with TestClient(app) as test_client:
-        yield test_client
+    # Not `with TestClient(app)`: that would run the app's startup for every test, and the
+    # MCP session manager can only be started once. The REST routes do not need it;
+    # test_mcp.py starts the whole app for real.
+    yield TestClient(app)
     app.dependency_overrides.clear()
