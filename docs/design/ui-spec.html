@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Genie UI spec</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--cream:#FBF6EC;--ink:#2A1E17;--saffron:#E8871E;--chilli:#B3261E;--leaf:#2E7D32;--soft:#6B5A4E;--line:#E4D9C6;--paper:#FFFDF8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;min-height:44px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+/* The page around the mock-up */
+.stage{background:var(--saffron);padding:28px max(4vw,16px) 36px}
+.stage>*,.notes>*{max-width:1120px;margin-inline:auto}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(28px,4vw,40px)}
+.pick{display:flex;flex-wrap:wrap;gap:0 18px}
+.pick button{padding:0 2px;font-weight:500;border-bottom:3px solid transparent}
+.pick [aria-pressed=true]{border-color:var(--ink);font-weight:600}
+.scenes{margin-block:14px 14px}
+
+/* The app itself */
+.frame{container-type:inline-size;transition:max-width .25s}
+.frame.phone{max-width:390px}
+.app{background:var(--cream);border-radius:14px;height:620px;display:flex;flex-direction:column;overflow:hidden}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 24px}
+.bar b{font:700 22px Fraunces,Georgia,serif}
+.bar span{font-size:14px;color:var(--soft);text-align:right}
+.main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden auto}
+.foot.two{padding-right:330px}
+.main.two{grid-template-columns:minmax(0,1fr) 330px}
+.chat{display:flex;flex-direction:column;gap:16px;padding:20px 24px;width:100%;max-width:620px;margin-inline:auto}
+.me{align-self:end;background:#F3E4CC;padding:10px 16px;border-radius:16px 16px 4px 16px;max-width:85%}
+.genie{max-width:52ch}
+.steps button{color:var(--soft);font-size:14px;padding:0;text-align:left}
+.steps button::after{content:" ▾"}
+.steps [aria-expanded=true]::after{content:" ▴"}
+.steps ol{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--line);font-size:14px;color:var(--soft)}
+.steps li{padding:3px 0}
+.steps li b{color:var(--ink);font-weight:500}
+.no{color:var(--chilli)}
+.ask{display:flex;gap:10px;padding:14px 24px 20px;width:100%;max-width:620px;margin-inline:auto}
+.ask input{flex:1;border:1px solid #CDBFA8;border-radius:10px;padding:0 16px;height:48px;background:var(--paper)}
+.go{background:var(--saffron);font-weight:600;border-radius:10px;padding:0 20px;min-height:48px}
+.go:hover{background:#F09A3A}
+.go:active{transform:translateY(1px)}
+
+.start{margin:auto;padding:24px;width:100%;max-width:560px}
+.start h2{font-size:clamp(30px,6cqi,46px);margin-bottom:22px}
+.start .ask{padding:0;margin-bottom:20px}
+.wish{display:block;width:100%;text-align:left;padding:13px 0;border-top:1px solid var(--line)}
+.wish:hover{color:var(--chilli)}
+
+/* The slip: bill and wishes on one piece of paper */
+.side{padding:12px 24px 24px 0}
+.slip{position:relative;background:var(--paper);padding:20px 20px 30px;filter:drop-shadow(0 2px 5px #2a1e1722);
+ clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),95% 100%,90% calc(100% - 8px),85% 100%,80% calc(100% - 8px),75% 100%,70% calc(100% - 8px),65% 100%,60% calc(100% - 8px),55% 100%,50% calc(100% - 8px),45% 100%,40% calc(100% - 8px),35% 100%,30% calc(100% - 8px),25% 100%,20% calc(100% - 8px),15% 100%,10% calc(100% - 8px),5% 100%,0 calc(100% - 8px))}
+.slip h3{font-size:20px}
+.slip small{font-size:14px;color:var(--soft)}
+.item{display:grid;grid-template-columns:16px 1fr auto;gap:10px;align-items:start;padding:14px 0 4px}
+.veg{width:14px;height:14px;border:1.5px solid var(--leaf);display:grid;place-items:center;margin-top:5px}
+.veg::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--leaf)}
+.qty{display:flex;align-items:center;gap:4px;margin-left:26px}
+.qty button{width:44px;border:1px solid var(--line);border-radius:8px}
+.qty output{width:32px;text-align:center}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed #BBAA92;margin-top:14px;padding-top:12px}
+.total b{font:700 28px Fraunces,Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+.checks{list-style:none;margin:10px 0 16px;padding:0;font-size:15px}
+.checks li{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+.checks li>span:first-child::before{content:"✓";color:var(--leaf);font-weight:600;margin-right:10px}
+.checks .warn>span:first-child::before{content:"!";color:var(--chilli);margin-right:14px}
+.checks li>span:last-child{color:var(--soft)}
+.slip .go{width:100%}
+.exact{display:grid;gap:8px;font-size:15px}
+.exact input{height:48px;border:1px solid #CDBFA8;border-radius:10px;padding:0 14px;background:#fff}
+.stamp{position:absolute;right:14px;top:214px;font:700 21px Fraunces,Georgia,serif;letter-spacing:.06em;color:var(--chilli);border:4px double var(--chilli);padding:4px 12px;border-radius:6px;transform:rotate(-11deg);opacity:.88;background:var(--paper)}
+.fresh .stamp{animation:press .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes press{from{transform:rotate(-4deg) scale(1.9);opacity:0}}
+.track{list-style:none;margin:8px 0 14px;padding:0;font-size:15px}
+.track li{padding:4px 0;color:var(--soft)}
+.track li::before{content:"";display:inline-block;width:10px;height:10px;border:2px solid #BBAA92;border-radius:50%;margin-right:12px}
+.track .now{color:var(--ink);font-weight:600}
+.track .now::before{background:var(--saffron);border-color:var(--saffron)}
+.quiet{width:100%;border:1px solid #CDBFA8;border-radius:10px}
+.lit{outline:3px solid var(--chilli);outline-offset:6px;border-radius:4px}
+.slip .lit{outline-offset:2px}
+
+@container (max-width:680px){
+ .main.two{display:block}
+ .foot.two{padding-right:0}
+ .main.two .chat{padding-bottom:0}
+ .side{padding:18px 24px 24px}
+ .bar span{max-width:20ch}
+}
+
+/* Decisions and tokens */
+.notes{padding:40px max(4vw,16px) 56px}
+.notes h2{font-size:28px;margin-bottom:14px}
+.why{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:12px 48px;margin-bottom:52px}
+.why h2{grid-column:1/-1;margin:0}
+.names button{display:block;width:100%;text-align:left;border-bottom:1px solid var(--line);padding:10px 0}
+.names [aria-pressed=true]{font-weight:600;color:var(--chilli)}
+.reason{padding-top:8px;max-width:62ch}
+.reason h3{font-size:26px;margin-bottom:12px}
+.reason p+p{margin-top:12px;color:var(--soft)}
+.tokens{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:28px}
+.tokens div{padding:56px 14px 14px;font-size:14px;line-height:1.4}
+.tokens b{display:block;font-size:16px}
+.type{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.type p:first-child{font-size:34px;line-height:1.2}
+@media(max-width:720px){
+ .why{grid-template-columns:1fr}
+ .names{display:flex;flex-wrap:wrap;gap:0 16px}.names button{width:auto;border:0;padding:4px 0}
+ .tokens{grid-template-columns:1fr}.tokens div{padding:14px}.type{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section class="stage">
+  <div class="top">
+    <h1>Try Genie before we build it</h1>
+    <div class="pick" id="size" aria-label="Screen size">
+      <button data-size="desktop" aria-pressed="true">Desktop</button>
+      <button data-size="phone" aria-pressed="false">Phone</button>
+    </div>
+  </div>
+  <div class="pick scenes" id="scenes" aria-label="Screens"></div>
+  <div class="frame" id="frame"><div class="app" id="app"></div></div>
+</section>
+
+<section class="notes">
+  <div class="why">
+    <h2>What I decided, and why</h2>
+    <div class="names" id="names"></div>
+    <div class="reason" id="reason" aria-live="polite"></div>
+  </div>
+  <h2>Colours and type</h2>
+  <div class="tokens" id="tokens"></div>
+  <div class="type">
+    <div><p style="font-family:Fraunces,Georgia,serif;font-weight:700">What do you wish for?</p><p>Fraunces, for headings, restaurant names, totals and the stamp.</p></div>
+    <div><p>₹272 in 21 minutes</p><p>Inter, for everything else. Digits are equal width, so prices line up in a column.</p></div>
+  </div>
+</section>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const SCENES = [['start','Start'],['ask','One question'],['preview','Preview'],['refused','Refused'],['exact','Exact total'],['granted','Granted']];
+const WISHES = ['Something spicy under ₹300, in 30 minutes', 'Bhai, light sa lunch mangwa do', 'Surprise me with something nice'];
+const FOUND = [['Searched restaurants','spicy, under ₹300, within 30 min'],['Added to cart','1 × Mysore Masala Dosa'],['Checked the order','₹272, 21 min']];
+
+const DECISIONS = [
+ ['A quiet start','start','start','One question, one box, three example wishes. The profile sits in a single line at the top, so people see that Genie already knows their diet.','Instead of a feed of restaurants and offers. Browsing is what other food apps do; Genie is for asking.'],
+ ['The slip arrives with the food','preview','slip','There is no cart until something is in it. The chat stays centred, then makes room for one slip of paper.','Instead of an empty cart panel that is always on screen.'],
+ ['Bill and wishes together','preview','checks','The Constraint Receipt is printed on the bill, under the total. Each wish shows a tick and the actual figure, so “under ₹300” can be checked at a glance.','Instead of two separate cards that repeat the same order.'],
+ ['Steps in one line','preview','steps','Every tool call is visible, folded into one line. Tap it to see each step, including refusals. It is open while Genie works and folds when done.','Instead of a block for each call, which buries the answer. The assignment asks for visible tool calls, so it is never hidden.'],
+ ['Two ways to say yes','preview','confirm','The button sends the same “yes” as typing it, so both go through the same check in code. The button always shows the price.','Instead of a separate ordering route for the button, which would be a second set of rules to keep safe.'],
+ ['Refusals offer a way forward','refused','refusal','One sentence with the reason and the numbers, then a next step. Chilli red marks only the refused step, never the whole message.','Instead of a red error box. The app is working correctly when it refuses.'],
+ ['Big orders ask for the total','exact','exact','Over ₹2,000 or over your usual budget, the button is replaced by a box for the exact total.','Instead of an “Are you sure?” pop-up, which people click without reading.'],
+ ['One stamp, one moment','granted','stamp','GRANTED lands when the order is truly placed. It is the only animation with any drama, and it is off for people who prefer reduced motion.','Instead of confetti or moving parts elsewhere, which would make this moment ordinary.'],
+];
+const TOKENS = [['Cream','#FBF6EC','Every background'],['Ink','#2A1E17','Text and icons'],['Saffron','#E8871E','The one main button, with ink text'],['Chilli','#B3261E','Refusals and the stamp'],['Leaf','#2E7D32','Veg marks and ticks']];
+
+let scene = 'start', open = false, part = null, said = WISHES[0], fresh = false;
+
+const box = (hint) => `<form class="ask"><input id="say" aria-label="Message to Genie" autocomplete="off" placeholder="${hint}"><button class="go">Send</button></form>`;
+const steps = list => `<div class="steps" data-part="steps"><button id="fold" aria-expanded="${open}">${list.length} steps, ${list.some(s=>s[2])?'1 refused':'all done'}</button>${open?`<ol>${list.map(([a,b,no])=>`<li><b class="${no?'no':''}">${a}</b> ${b}</li>`).join('')}</ol>`:''}</div>`;
+const me = t => `<p class="me">${esc(t)}</p>`;
+const genie = (t,p='') => `<p class="genie" data-part="${p}">${t}</p>`;
+
+function slip() {
+  const big = scene==='exact', done = scene==='granted', qty = big?10:1, price = 272*qty;
+  const checks = big
+    ? [['Vegetarian','veg'],['No peanut','none declared'],['Usual budget','₹500',1]]
+    : [['Vegetarian','veg'],['No peanut','none declared'],['Under ₹300','₹272'],['Within 30 min','21 min']];
+  return `<aside class="side"><div class="slip ${fresh?'fresh':''}" data-part="slip">
+    <h3>Sweet Corner 85</h3><small>To City Centre, Bengaluru</small>
+    <div class="item"><i class="veg" role="img" aria-label="Vegetarian"></i><span>${done?'1 × ':''}Mysore Masala Dosa</span><span>₹${price.toLocaleString('en-IN')}</span></div>
+    ${done?'':`<div class="qty"><button data-go="preview" aria-label="One fewer">−</button><output>${qty}</output><button data-go="${big?'exact':'refused'}" aria-label="One more">+</button></div>`}
+    <div class="total"><span>Total</span><b>₹${price.toLocaleString('en-IN')}</b></div>
+    ${done
+      ? `<ul class="track">${['Placed','Accepted','Preparing','On the way','Delivered'].map((s,i)=>`<li class="${i?'':'now'}">${s}</li>`).join('')}</ul><button class="quiet" data-go="start">Cancel order</button><div class="stamp" data-part="stamp">GRANTED</div>`
+      : `<ul class="checks" data-part="checks">${checks.map(([a,b,w])=>`<li class="${w?'warn':''}"><span>${a}</span><span>${b}</span></li>`).join('')}</ul>
+        ${big?`<form class="exact" data-part="exact"><label for="sum">Type the total to confirm</label><input id="sum" inputmode="numeric" autocomplete="off" placeholder="Total in rupees"><button class="go">Place order</button></form>`
+             :`<button class="go" data-go="granted" data-part="confirm">Place order, ₹272</button>`}`}
+  </div></aside>`;
+}
+
+function screen() {
+  const bar = `<header class="bar"><b>Genie</b><span>Veg, no peanut, City Centre</span></header>`;
+  if (scene==='start') return bar+`<div class="main"><div class="start" data-part="start"><h2>What do you wish for?</h2>${box('Dosa, biryani, something light…')}${WISHES.map((w,i)=>`<button class="wish" data-wish="${i}">${w}</button>`).join('')}</div></div>`;
+  const chat = {
+    ask: me(WISHES[2])+genie('Happy to help! What are you in the mood for: a dish, a cuisine, or something like spicy, light or sweet?'),
+    preview: me(said)+steps(FOUND)+genie('Mysore Masala Dosa from Sweet Corner 85: ₹272, about 21 minutes away. Shall I place it?'),
+    refused: me(said)+genie('Mysore Masala Dosa from Sweet Corner 85: ₹272, about 21 minutes away. Shall I place it?')+me('make it two')+steps([['Opened your cart','1 × Mysore Masala Dosa'],['Not added','₹544 is ₹244 over your ₹300 limit',1]])+genie('Two would be ₹544, which is ₹244 over your ₹300 limit. Shall I keep one for ₹272, or would you like to raise the limit?','refusal'),
+    exact: me('10 masala dosas for the office')+steps([['Searched restaurants','masala dosa'],['Added to cart','10 × Mysore Masala Dosa'],['Checked the order','₹2,720']])+genie('That is a bigger order than usual. Type the exact total and I’ll place it.'),
+    granted: me(said)+genie('Mysore Masala Dosa from Sweet Corner 85: ₹272, about 21 minutes away. Shall I place it?')+me('haan ji')+genie('Done! Your order from Sweet Corner 85 is placed.'),
+  }[scene];
+  return bar+`<div class="main ${scene==='ask'?'':'two'}"><div class="chat">${chat}</div>${scene==='ask'?'':slip()}</div><div class="foot ${scene==='ask'?'':'two'}">${box('Reply to Genie')}</div>`;
+}
+
+function draw() {
+  $('app').innerHTML = screen();
+  $('scenes').innerHTML = SCENES.map(([id,name])=>`<button data-scene="${id}" aria-pressed="${id===scene}">${name}</button>`).join('');
+  $('names').innerHTML = DECISIONS.map((d,i)=>`<button data-why="${i}" aria-pressed="${part===i}">${d[0]}</button>`).join('');
+  const d = DECISIONS[part ?? 0];
+  $('reason').innerHTML = `<h3>${d[0]}</h3><p>${d[3]}</p><p>${d[4]}</p>`;
+  if (part!==null) document.querySelector(`#app [data-part="${d[2]}"]`)?.classList.add('lit');
+  fresh = false;
+}
+function go(next) { fresh = next==='granted'; scene = next; part = null; open = false; draw(); }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.scene) go(d.scene);
+  else if (d.go) go(d.go);
+  else if (d.wish) { if (d.wish==='2') go('ask'); else { said = WISHES[d.wish]; go('preview'); } }
+  else if (b.id==='fold') { open = !open; draw(); $('fold').focus(); }
+  else if (d.why) {
+    part = +d.why; scene = DECISIONS[part][1]; open = DECISIONS[part][2]==='steps'; draw();
+    document.querySelector(`[data-why="${part}"]`).focus({preventScroll:true});
+    $('frame').scrollIntoView({block:'nearest',behavior:'auto'});
+  }
+  else if (d.size) {
+    $('frame').classList.toggle('phone', d.size==='phone');
+    for (const x of $('size').children) x.setAttribute('aria-pressed', x===b);
+  }
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.className==='exact') { if ($('sum').value.replace(/\D/g,'')==='2720') go('granted'); else { $('sum').value=''; $('sum').placeholder='That does not match the total'; } return; }
+  const t = $('say').value.trim().toLowerCase(); if (!t) return;
+  if (scene==='preview' || scene==='refused') go(/^(yes|haan|ok|theek)/.test(t) && !/two|do\b|2|but/.test(t) ? 'granted' : 'refused');
+  else if (scene==='start' && /nice|good|surprise/.test(t)) go('ask');
+  else { said = $('say').value.trim(); go('preview'); }
+});
+$('tokens').innerHTML = TOKENS.map(([n,h,u],i)=>`<div style="background:${h};color:${i%4===0&&i===0||i===2?'#2A1E17':'#FBF6EC'};${i?'':'box-shadow:inset 0 0 0 1px #E4D9C6'}"><b>${n}</b>${h}<br>${u}</div>`).join('');
+draw();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+# Genie UI spec
+
+Status: waiting for approval. Try it: open [ui-spec.html](ui-spec.html) in a browser.
+The screens are a mock-up with sample data. They do not call the API.
+
+## Layout
+
+```
++--------------------------------------------------------------+
+| Genie                             Veg, no peanut, City Centre |
+|                                                              |
+|      [ spicy, under 300, in 30 min ]   | Sweet Corner 85     |
+|                                        | Mysore Masala Dosa  |
+|  3 steps, all done v                   |  [-] 1 [+]     ₹272 |
+|                                        | - - - - - - - - - - |
+|  Mysore Masala Dosa: ₹272,             | Total          ₹272 |
+|  21 minutes. Shall I place it?         | ✓ Vegetarian        |
+|                                        | ✓ Under ₹300   ₹272 |
+|                                        | ✓ Within 30   21min |
+|  [ Reply to Genie            ] [Send]  | [Place order, ₹272] |
+|                                        \/\/\/\/\/\/\/\/\/\/\/ |
++--------------------------------------------------------------+
+```
+
+On a phone the slip sits in the chat, under Genie's reply. With no food chosen there is no slip.
+
+## Tokens
+
+| Name | Value | Used for |
+|---|---|---|
+| Cream | `#FBF6EC` | Every background |
+| Ink | `#2A1E17` | Text and icons, and text on saffron |
+| Saffron | `#E8871E` | The one main button |
+| Chilli | `#B3261E` | Refusals and the stamp |
+| Leaf | `#2E7D32` | Veg marks and ticks |
+
+- Fraunces: headings, restaurant names, totals, the stamp. Inter: everything else, 16px, never under 14px.
+- Light theme only. Touch targets are at least 44px.
+
+## Components
+
+| Component | Shows | Data from |
+|---|---|---|
+| Wish box | Question, input, three examples | none |
+| Message | What you and Genie said | `text` events |
+| Steps line | Tool calls, folded to one line | `tool_call_started`, `tool_call_finished` |
+| Slip | Bill, Constraint Receipt, confirm button | `preview` event and its `checks` |
+| Exact total box | Replaces the button on big orders | `acknowledgement_required` |
+| Tracker and stamp | GRANTED, then order status | `order_placed` event, `GET /api/orders/{id}` |
+
+## Decisions
+
+The eight decisions, each with its reason and what it replaces, are in the mock-up.
