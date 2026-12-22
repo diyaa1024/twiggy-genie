@@ -41,7 +41,8 @@ On a phone the slip sits in the chat, under Genie's reply. With no food chosen t
 
 | Component | Shows | Data from |
 |---|---|---|
-| Wish box | Question, input, three examples | none |
+| Wish box | Question, input, three example wishes with pictures | none |
+| Illustrations | A thali, dosa, khichdi and lamp. Original inline SVG, start screen only | none |
 | Message | What you and Genie said | `text` events |
 | Steps line | Tool calls, folded to one line | `tool_call_started`, `tool_call_finished` |
 | Slip | Bill, Constraint Receipt, confirm button | `preview` event and its `checks` |
