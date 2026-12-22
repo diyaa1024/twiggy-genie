@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session, contains_eager
 
 from api.eta import distance_km, eta_minutes
 from api.guardrails import check_dish
+from api.injection import screen_description
 from api.models import Dish, Profile, Restaurant
 from api.opening_hours import closed_reason
 from api.schemas import (
@@ -117,8 +118,8 @@ def _result(
 
 
 def restaurant_fields(restaurant: Restaurant, profile: Profile, now: datetime) -> dict:
-    # The description is left out until the prompt-injection filter exists.
     reason = closed_reason(restaurant, now)
+    description, flagged = screen_description(restaurant.description)
     return {
         "id": restaurant.id,
         "name": restaurant.name,
@@ -130,6 +131,8 @@ def restaurant_fields(restaurant: Restaurant, profile: Profile, now: datetime) -
         "accepting_orders": reason is None,
         "closed_reason": reason,
         "delivers_to_you": restaurant.city == profile.city,
+        "untrusted_description": description,
+        "description_flagged": flagged,
     }
 
 
