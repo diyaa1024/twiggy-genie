@@ -1,16 +1,19 @@
-import type { Cart, ChatEvent, Order, Profile, ProfileInput } from "./types";
+import type { Cart, ChatEvent, Menu, Order, Preview, Profile, ProfileInput, Restaurant } from "./types";
 
 // Kept in localStorage: simple, and it survives a refresh. The trade-off is that a script
 // injected into the page could read it, so the app never renders HTML from the API.
 const TOKEN_KEY = "genie-token";
 
-export const isLoggedIn = () => localStorage.getItem(TOKEN_KEY) !== null;
-export const logOut = () => localStorage.removeItem(TOKEN_KEY);
+export function logOut() {
+  localStorage.removeItem(TOKEN_KEY);
+  sessionStorage.clear(); // the saved chat belongs to the person who is leaving
+}
 
 export class ApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    readonly code?: string, // set when the server refused, such as "over_budget"
   ) {
     super(message);
   }
@@ -31,18 +34,23 @@ async function send(path: string, method = "GET", body?: unknown): Promise<Respo
   } catch {
     throw new ApiError("Can't reach the server. Check your connection and try again.", 0);
   }
-  if (!response.ok) throw new ApiError(await readError(response), response.status);
+  if (!response.ok) {
+    const problem = await response.json().catch(() => null);
+    throw new ApiError(errorMessage(problem), response.status, problem?.error?.code);
+  }
   return response;
 }
 
 /** The API has three error shapes: a refusal, a plain message, and a list of invalid fields. */
-async function readError(response: Response): Promise<string> {
-  const body = await response.json().catch(() => null);
-  if (body?.error?.message) return body.error.message;
+function errorMessage(body: {
+  error?: { message: string };
+  detail?: string | { loc: (string | number)[]; msg: string }[];
+} | null): string {
+  if (body?.error) return body.error.message;
   if (typeof body?.detail === "string") return body.detail;
-  if (Array.isArray(body?.detail)) {
-    const field = String(body.detail[0]?.loc?.at(-1) ?? "form").replaceAll("_", " ");
-    return `Please check the ${field}: ${body.detail[0]?.msg}.`;
+  if (body?.detail?.[0]) {
+    const { loc, msg } = body.detail[0];
+    return `Please check the ${String(loc.at(-1)).replaceAll("_", " ")}: ${msg}.`;
   }
   return "Something went wrong. Please try again.";
 }
@@ -71,9 +79,33 @@ export async function saveProfile(profile: ProfileInput): Promise<void> {
   await send("/profile", "PUT", profile);
 }
 
-export async function setQuantity(dishId: string, quantity: number): Promise<Cart> {
-  const change = { dish_id: dishId, quantity, mode: "set" };
+/** Every open restaurant first, with only dishes that are safe for this person. */
+export async function getRestaurants(query: string): Promise<Restaurant[]> {
+  const search = new URLSearchParams({ limit: "20", ...(query && { query }) });
+  return (await get<{ restaurants: Restaurant[] }>(`/restaurants?${search}`)).restaurants;
+}
+
+export const getMenu = (id: string) => get<Menu>(`/restaurants/${encodeURIComponent(id)}/menu`);
+
+/** Extra permission the person gave by pressing a button that says exactly this. */
+export type CartOptions = { start_new_cart?: boolean; max_total?: number };
+
+export async function setQuantity(dishId: string, quantity: number, options: CartOptions = {}): Promise<Cart> {
+  const change = { dish_id: dishId, quantity, mode: "set", ...options };
   return (await send("/cart/items", "POST", change)).json();
+}
+
+export async function previewOrder(): Promise<Preview> {
+  return (await send("/orders/preview", "POST")).json();
+}
+
+export async function placeOrder(preview: Preview, typedTotal: number | null, acceptedRisk: boolean): Promise<Order> {
+  const order = {
+    confirmation_id: preview.confirmation_id,
+    acknowledged_total: typedTotal,
+    acknowledged_unverified_allergens: acceptedRisk ? preview.unverified_allergens : [],
+  };
+  return (await send("/orders", "POST", order)).json();
 }
 
 export async function cancelOrder(id: string): Promise<Order> {

@@ -13,9 +13,9 @@ const NAMES: Record<OrderStatus, string> = {
   CANCELLED: "Cancelled",
 };
 
-type Props = { order: Order; justPlaced: boolean; onCancel: (orderId: string) => void };
+type Props = { order: Order; justPlaced: boolean; busy: boolean; onCancel: (orderId: string) => void };
 
-export function OrderTracker({ order, justPlaced, onCancel }: Props) {
+export function OrderTracker({ order, justPlaced, busy, onCancel }: Props) {
   const [asking, setAsking] = useState(false);
   const cancelled = order.status === "CANCELLED";
   // A cancelled order will never reach the later steps, so leave them out.
@@ -47,7 +47,7 @@ export function OrderTracker({ order, justPlaced, onCancel }: Props) {
         <div className="mt-3 grid gap-2">
           <p>Cancel this order?</p>
           <div className="grid grid-cols-2 gap-2">
-            <button className="button-quiet" onClick={() => onCancel(order.order_id)}>Yes, cancel</button>
+            <button className="button-quiet" disabled={busy} onClick={() => onCancel(order.order_id)}>Yes, cancel</button>
             <button className="button-quiet" onClick={() => setAsking(false)}>Keep it</button>
           </div>
         </div>

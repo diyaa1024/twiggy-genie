@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { rupees } from "@/lib/format";
 import type { Cart, Order, Preview } from "@/lib/types";
-import type { Step } from "@/lib/useGenie";
+import type { Step } from "@/lib/chatLog";
 
 /** Genie's tool calls on one line. Open while it works, folded when done, unless you choose. */
 export function StepsLine({ steps }: { steps: Step[] }) {

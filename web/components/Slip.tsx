@@ -5,18 +5,16 @@ import { plain, rupees } from "@/lib/format";
 import type { Item, Preview } from "@/lib/types";
 import type { SlipState } from "@/lib/useGenie";
 import { OrderTracker } from "./OrderTracker";
+import { QuantityButtons } from "./QuantityButtons";
+import { useSite } from "./Site";
+import { VegMark } from "./VegMark";
 
-type Props = {
-  slip: SlipState;
-  notice: string | null;
-  busy: boolean;
-  onSend: (message: string) => void;
-  onQuantity: (dishId: string, quantity: number) => void;
-  onCancel: (orderId: string) => void;
-};
+type Props = { slip: SlipState; onCancelled?: () => void };
 
 /** One piece of paper: the bill, your wishes checked, and the button. Later, the tracker. */
-export function Slip({ slip, notice, busy, onSend, onQuantity, onCancel }: Props) {
+export function Slip({ slip, onCancelled }: Props) {
+  const { genie } = useSite();
+  const { busy } = genie;
   const { items, total } = slip.kind === "cart" ? slip.cart : slip.kind === "preview" ? slip.preview : slip.order;
   const name = slip.kind === "cart" ? slip.cart.restaurant?.name : slip.kind === "preview" ? slip.preview.restaurant_name : slip.order.restaurant_name;
   const address = slip.kind === "preview" ? slip.preview.delivery_address : slip.kind === "order" ? slip.order.delivery_address : null;
@@ -29,19 +27,18 @@ export function Slip({ slip, notice, busy, onSend, onQuantity, onCancel }: Props
         <ul className="mt-3 grid gap-3">
           {items.map((item) => (
             <BillLine key={item.dish_id} item={item} busy={busy}
-              onQuantity={slip.kind === "order" ? undefined : onQuantity} />
+              onQuantity={slip.kind === "order" ? undefined : (quantity) => genie.changeQuantity(item.dish_id, item.unit_price, quantity)} />
           ))}
         </ul>
         <p className="mt-4 flex items-baseline justify-between border-t border-dashed border-edge pt-3">
           Total <span className="font-display text-3xl font-bold">{rupees(total)}</span>
         </p>
-        {notice && <p role="alert" className="mt-2 text-chilli">{notice}</p>}
 
         {slip.kind === "cart" && (
           <div className="mt-4 grid gap-2">
             {slip.cart.max_total && <p className="text-soft">Your limit for this order is {rupees(slip.cart.max_total)}.</p>}
             {slip.cart.problem && <p className="text-chilli">{slip.cart.problem}</p>}
-            <button className="button-main" disabled={busy} onClick={() => onSend("Order what is in my cart")}>
+            <button className="button-main" disabled={busy} onClick={genie.review}>
               Review order
             </button>
           </div>
@@ -50,36 +47,27 @@ export function Slip({ slip, notice, busy, onSend, onQuantity, onCancel }: Props
           <>
             <Receipt checks={slip.preview.checks} minutes={slip.preview.eta_minutes} />
             {/* The key clears what was typed when a new preview arrives. */}
-            <Confirm key={slip.preview.confirmation_id} preview={slip.preview} busy={busy} onSend={onSend} />
+            <Confirm key={slip.preview.confirmation_id} preview={slip.preview} busy={busy} onPlace={genie.place} />
           </>
         )}
         {slip.kind === "order" && (
-          <OrderTracker order={slip.order} justPlaced={slip.justPlaced} onCancel={onCancel} />
+          <OrderTracker order={slip.order} justPlaced={slip.justPlaced} busy={busy}
+            onCancel={(id) => genie.cancel(id).then(onCancelled)} />
         )}
       </section>
     </div>
   );
 }
 
-const MARKS = { veg: ["Vegetarian", "border-leaf bg-leaf"], egg: ["Contains egg", "border-saffron bg-saffron"], nonveg: ["Not vegetarian", "border-chilli bg-chilli"] };
-
-function BillLine({ item, busy, onQuantity }: { item: Item; busy: boolean; onQuantity?: Props["onQuantity"] }) {
-  const [label, colour] = MARKS[item.veg_type];
-  const [border, dot] = colour.split(" ");
+function BillLine({ item, busy, onQuantity }: { item: Item; busy: boolean; onQuantity?: (quantity: number) => void }) {
   return (
     <li className="grid grid-cols-[16px_1fr_auto] gap-x-2.5 gap-y-1">
-      <span role="img" aria-label={label} className={`mt-1.5 grid size-3.5 place-items-center border-[1.5px] ${border}`}>
-        <span className={`size-1.5 rounded-full ${dot}`} />
-      </span>
+      <VegMark type={item.veg_type} />
       <span>{!onQuantity && `${item.quantity} × `}{item.name}</span>
       <span>{rupees(item.line_total)}</span>
       {onQuantity && (
-        <span className="col-start-2 flex items-center gap-1">
-          <button className="size-11 rounded-lg border border-line hover:bg-sand" disabled={busy}
-            aria-label={`One fewer ${item.name}`} onClick={() => onQuantity(item.dish_id, item.quantity - 1)}>−</button>
-          <output className="w-8 text-center">{item.quantity}</output>
-          <button className="size-11 rounded-lg border border-line hover:bg-sand" disabled={busy}
-            aria-label={`One more ${item.name}`} onClick={() => onQuantity(item.dish_id, item.quantity + 1)}>+</button>
+        <span className="col-start-2">
+          <QuantityButtons name={item.name} quantity={item.quantity} busy={busy} onChange={onQuantity} />
         </span>
       )}
     </li>
@@ -110,8 +98,14 @@ function Receipt({ checks, minutes }: { checks: Preview["checks"]; minutes: numb
   );
 }
 
-/** Every button here sends an ordinary chat message, so tapping and typing pass the same check. */
-function Confirm({ preview, busy, onSend }: { preview: Preview; busy: boolean; onSend: Props["onSend"] }) {
+/** Places exactly the previewed order. The server checks the id, the total and the rules again. */
+type ConfirmProps = {
+  preview: Preview;
+  busy: boolean;
+  onPlace: (preview: Preview, typedTotal: number | null, acceptedRisk: boolean) => void;
+};
+
+function Confirm({ preview, busy, onPlace }: ConfirmProps) {
   const [typed, setTyped] = useState("");
   const [accepted, setAccepted] = useState(false);
   const needsTotal = preview.acknowledgement_required.some((need) => need.startsWith("acknowledged_total"));
@@ -121,9 +115,7 @@ function Confirm({ preview, busy, onSend }: { preview: Preview; busy: boolean; o
 
   function confirm(event: React.FormEvent) {
     event.preventDefault();
-    if (!ready) return;
-    const parts = [risky && "I accept the risk", needsTotal && String(preview.total)].filter(Boolean);
-    onSend(parts.join(", ") || "Yes");
+    if (ready) onPlace(preview, needsTotal ? Number(typed.replace(/\D/g, "")) : null, accepted);
   }
 
   return (

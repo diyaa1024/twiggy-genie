@@ -1,0 +1,101 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { CuisinePicture } from "@/components/CuisinePicture";
+import { Hero } from "@/components/Hero";
+import { RestaurantCard } from "@/components/RestaurantCard";
+import { foodRules, useSite } from "@/components/Site";
+import { getRestaurants } from "@/lib/api";
+import type { Restaurant } from "@/lib/types";
+import { isActive } from "@/lib/useGenie";
+
+export default function HomePage() {
+  const router = useRouter();
+  const { profile, genie } = useSite();
+  const [query, setQuery] = useState("");
+  const [found, setFound] = useState<Restaurant[] | null>(null);
+  const [cuisines, setCuisines] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let current = true; // an older, slower search must not replace a newer one
+    getRestaurants(query)
+      .then((restaurants) => {
+        if (!current) return;
+        setFound(restaurants);
+        // Not every city has every cuisine, so offer only those the full list has.
+        if (!query) setCuisines([...new Set(restaurants.map((restaurant) => restaurant.cuisine))].sort());
+        setError(null);
+      })
+      .catch((problem: Error) => current && setError(problem.message));
+    return () => {
+      current = false;
+    };
+  }, [query]);
+
+  function ask(message: string) {
+    void genie.send(message);
+    router.push("/chat");
+  }
+
+  function search(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setQuery(String(new FormData(event.currentTarget).get("query")).trim());
+  }
+
+  const order = genie.slip?.kind === "order" && isActive(genie.slip.order) ? genie.slip.order : null;
+  return (
+    <main>
+      {order && (
+        <Link href="/cart" className="block bg-sand px-4 py-3 underline-offset-4 hover:underline sm:px-8">
+          Your order from <strong>{order.restaurant_name}</strong> is on its way. Track it
+        </Link>
+      )}
+      <Hero onSend={ask} busy={genie.chatting} />
+
+      <section aria-labelledby="near" className="mx-auto max-w-7xl px-4 pt-10 pb-16 sm:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          <div>
+            <h2 id="near" className="font-display text-3xl font-bold">Restaurants for you</h2>
+            <p className="mt-1 text-soft">
+              Delivering to {profile.locality}, {profile.city}. {foodRules(profile)}.{" "}
+              <Link href="/profile" className="text-ink underline underline-offset-4">Change</Link>
+            </p>
+          </div>
+          {/* The key refills the box when a cuisine is chosen below. */}
+          <form key={query} onSubmit={search} role="search" className="flex w-full gap-2.5 sm:w-96">
+            <input name="query" defaultValue={query} aria-label="Search dishes" placeholder="Search a dish, like dosa" maxLength={100} className="field" />
+            <button className="button-quiet">Search</button>
+          </form>
+        </div>
+
+        <div className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+          {cuisines.map((cuisine) => {
+            const chosen = query === cuisine;
+            return (
+              <button key={cuisine} aria-pressed={chosen} onClick={() => setQuery(chosen ? "" : cuisine)}
+                className={`w-28 flex-none rounded-xl px-2 py-3 text-sm sm:w-32 ${chosen ? "bg-sand font-semibold" : "hover:bg-sand"}`}>
+                <CuisinePicture cuisine={cuisine} className="mx-auto mb-2 h-16" />
+                {cuisine}
+              </button>
+            );
+          })}
+        </div>
+
+        {error && <p role="alert" className="mt-8 text-chilli">{error}</p>}
+        {!found && !error && <p className="mt-8 text-soft">Finding restaurants…</p>}
+        {found?.length === 0 && (
+          <p className="mt-8">
+            Nothing safe for you matches “{query}”.{" "}
+            <button className="min-h-11 underline underline-offset-4" onClick={() => setQuery("")}>Show every restaurant</button>
+          </p>
+        )}
+        <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {found?.map((restaurant) => <RestaurantCard key={restaurant.id} restaurant={restaurant} />)}
+        </ul>
+      </section>
+    </main>
+  );
+}

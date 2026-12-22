@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { ChatItem } from "@/lib/useGenie";
+import type { ChatItem } from "@/lib/chatLog";
 import { StepsLine } from "./StepsLine";
 
 type Props = {
@@ -19,7 +19,7 @@ export function ChatLog({ items, busy, children }: Props) {
 
   return (
     <div className="flex flex-col gap-4" aria-live="polite">
-      {items.length === 0 && <p>Welcome back. What do you wish for next?</p>}
+      {items.length === 0 && <p>What do you wish for? Try “spicy, under ₹300” or “kuch light sa”.</p>}
       {items.map((item, index) => {
         if (item.kind === "steps") return <StepsLine key={index} steps={item.steps} />;
         if (item.kind === "me")

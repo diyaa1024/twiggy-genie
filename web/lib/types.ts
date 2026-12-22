@@ -20,6 +20,40 @@ export type ProfileInput = {
   locality: string;
 };
 
+export type Dish = {
+  id: string;
+  name: string;
+  veg_type: "veg" | "egg" | "nonveg";
+  spice_level: number;
+  allergens: string[] | null;
+  price: number;
+  rating: number;
+  eta_minutes: number | null;
+  allowed_for_you: boolean;
+  blocked_reason: string | null;
+};
+
+export type RestaurantInfo = {
+  id: string;
+  name: string;
+  city: string;
+  cuisine: string;
+  rating: number;
+  open_hours: string;
+  accepting_orders: boolean;
+  closed_reason: string | null;
+  delivers_to_you: boolean;
+  untrusted_description: string | null;
+};
+
+export type Restaurant = RestaurantInfo & {
+  fastest_eta_minutes: number;
+  matching_dish_count: number;
+  top_dishes: Dish[];
+};
+
+export type Menu = { restaurant: RestaurantInfo; dishes: Dish[] };
+
 export type Item = {
   dish_id: string;
   name: string;
@@ -62,12 +96,14 @@ export type OrderStatus =
 
 export type Order = {
   order_id: string;
+  restaurant_id: string;
   status: OrderStatus;
   restaurant_name: string;
   items: Item[];
   total: number;
   estimated_delivery_at: string;
   delivery_address: Address;
+  placed_at: string;
   timeline: { status: OrderStatus; at: string; reached: boolean }[];
   can_cancel: boolean;
 };
