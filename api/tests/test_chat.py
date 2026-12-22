@@ -76,8 +76,10 @@ class Chat:
         with httpx.stream("POST", f"{self.base_url}/api/chat", json=body, headers=self.headers, timeout=30) as r:
             assert r.status_code == 200, r.read()
             assert r.headers["content-type"].startswith("text/event-stream")
+            assert "no-transform" in r.headers["cache-control"]
             events = [json.loads(line[6:]) for line in r.iter_lines() if line.startswith("data: ")]
-        assert events[-1] == {"type": "done"}
+        assert events[-1]["type"] == "done"
+        self.waiting_for_yes = events[-1]["waiting_for_yes"]
         return events[:-1]
 
 
@@ -109,9 +111,10 @@ def test_order_from_wish_to_placed(base_url, brain):
     events = preview_a_dosa(brain, chat)
     assert tools(events) == [("search_restaurants", True), ("add_to_cart", True), ("preview_order", True)]
     assert "Total ₹200" in text(events) and "Shall I place it?" in text(events)
-    assert orders() == 0
+    assert orders() == 0 and chat.waiting_for_yes
 
     events = chat.say("haan ji")
+    assert not chat.waiting_for_yes
     assert tools(events) == [("place_order", True)]
     assert "order_placed" in [e["type"] for e in events]
     assert orders() == 1
@@ -179,7 +182,7 @@ def test_a_change_after_the_preview_makes_the_old_one_void(base_url, brain):
 def test_no_keeps_the_cart_and_orders_nothing(base_url, brain):
     chat = Chat(base_url)
     preview_a_dosa(brain, chat)
-    assert "nothing was ordered" in text(chat.say("no"))
+    assert "nothing was ordered" in text(chat.say("no")) and not chat.waiting_for_yes
     brain.wishes.append(Wish(kind="checkout"))
     assert "Total ₹200" in text(chat.say("actually, order my cart"))
     assert orders() == 0
@@ -188,7 +191,7 @@ def test_no_keeps_the_cart_and_orders_nothing(base_url, brain):
 def test_big_order_needs_the_exact_total(base_url, brain):
     chat = Chat(base_url)
     preview_a_dosa(brain, chat, quantity=11)
-    assert "exact total: 2200" in text(chat.say("yes"))
+    assert "exact total: 2200" in text(chat.say("yes")) and chat.waiting_for_yes
     assert orders() == 0
     chat.say("2200")
     assert orders() == 1

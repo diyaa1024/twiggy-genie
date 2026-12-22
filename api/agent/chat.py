@@ -19,12 +19,13 @@ genie = build_graph()
 
 async def run_turn(brain: Brain, token: str, thread_id: str, message: str) -> AsyncIterator[dict]:
     """Events: text, tool_call_started, tool_call_finished, preview, order_placed, error, done."""
+    config = {"configurable": {"thread_id": thread_id}}
     try:
         async with Client(mcp_url(), auth=BearerAuth(token)) as client:
             tools = Tools(brain, TwiggyTools(client, _emit))
             async for event in genie.astream(
                 {"messages": [HumanMessage(message)]},
-                {"configurable": {"thread_id": thread_id}},
+                config,
                 context=tools,
                 stream_mode="custom",
             ):
@@ -35,7 +36,9 @@ async def run_turn(brain: Brain, token: str, thread_id: str, message: str) -> As
         busy = "I'm getting a lot of requests. Please try again in a minute."
         broken = "Sorry, something went wrong on my side. Please try again."
         yield {"type": "error", "message": busy if _is_rate_limit(error) else broken}
-    yield {"type": "done"}
+    # Tells the page whether its "Place order" button still has a preview to say yes to.
+    pending = genie.get_state(config).values.get("pending")
+    yield {"type": "done", "waiting_for_yes": bool(pending)}
 
 
 def _emit(event: dict) -> None:

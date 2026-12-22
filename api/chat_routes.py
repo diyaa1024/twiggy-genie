@@ -49,8 +49,9 @@ async def chat(
     return StreamingResponse(
         _stream(brain, user.id, thread_id, body.message),
         media_type="text/event-stream",
-        # Stops proxies from holding the events back until the reply is complete.
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        # Stops servers in between from holding the events back until the reply is complete.
+        # "no-transform" matters most: without it, Next.js compresses the stream in one piece.
+        headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"},
     )
 
 

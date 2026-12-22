@@ -224,12 +224,12 @@ def _checks(total: int, cart: Cart, profile: Profile) -> list[Check]:
         )
     if profile.default_budget is not None:
         within = total <= profile.default_budget
-        detail = f"Total ₹{total:,}" + ("" if within else ", so the user must confirm it")
+        detail = f"Total ₹{total:,}" + ("" if within else ", so the total must be confirmed")
         checks.append(
             Check(label=f"Usual budget ₹{profile.default_budget:,}", passed=within, detail=detail)
         )
     if total > HIGH_VALUE_TOTAL:
-        detail = f"Over ₹{HIGH_VALUE_TOTAL:,}, so the user must confirm the exact total"
+        detail = f"Over ₹{HIGH_VALUE_TOTAL:,}, so the exact total must be confirmed"
         checks.append(Check(label="Large order", passed=False, detail=detail))
     return checks
 
