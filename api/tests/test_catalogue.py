@@ -56,8 +56,9 @@ def search(client, session):
     return run
 
 
-def set_clock(hour):
-    app.dependency_overrides[current_time] = lambda: datetime(2026, 12, 22, hour, tzinfo=IST)
+def set_clock(hour, minute=0, second=0):
+    moment = datetime(2026, 12, 22, hour, minute, second, tzinfo=IST)
+    app.dependency_overrides[current_time] = lambda: moment
 
 
 def found(result):
