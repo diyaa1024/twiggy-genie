@@ -17,6 +17,24 @@ HANDOVER_MINUTES = 3
 # The most of one dish an order may have. Catches slips like 100 instead of 10.
 MAX_QUANTITY = 50
 
+# Spending above this always needs the exact total confirmed, whatever the budget.
+HIGH_VALUE_TOTAL = 2000
+
+# How long a preview's confirmation id stays valid.
+CONFIRMATION_LIFETIME = timedelta(minutes=5)
+
+# Seconds after placing when each status begins. Short, so a demo shows the whole
+# journey in five minutes. Delivered is fixed here, not at the estimated time, for the same reason.
+ORDER_TIMELINE = (
+    ("PLACED", 0),
+    ("ACCEPTED", 30),
+    ("PREPARING", 90),
+    ("OUT_FOR_DELIVERY", 180),
+    ("DELIVERED", 300),
+)
+# The user can still cancel in these statuses: the kitchen has not started cooking.
+CANCELLABLE = ("PLACED", "ACCEPTED")
+
 # How many eval tokens one address may create per minute. Our own eval run needs
 # about 40, so this stops abuse without getting in the way of testing.
 EVAL_TOKENS_PER_MINUTE = 60

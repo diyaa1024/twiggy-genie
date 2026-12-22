@@ -10,7 +10,11 @@ HINTS = {
     "closed": "Pick a restaurant where accepting_orders is true.",
     "over_budget": "Pick something cheaper or fewer items. "
     "Only send a higher max_total if the user asks for one.",
+    "empty_cart": "Add dishes with add_to_cart first.",
 }
+
+# Every reason place_order can refuse a confirmation has the same fix.
+PREVIEW_AGAIN = "Call preview_order again, show the user the new preview and wait for their yes."
 
 
 class Refusal(Exception):

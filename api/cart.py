@@ -19,7 +19,7 @@ from api.schemas import CartChange, CartItemOutput, CartOutput, RestaurantOutput
 
 
 def view_cart(session: Session, user: User, now: datetime) -> CartOutput:
-    cart = session.scalar(_active_cart(user))
+    cart = session.scalar(active_cart(user))
     if cart is None or not cart.items:
         return CartOutput(
             restaurant=None,
@@ -33,13 +33,13 @@ def view_cart(session: Session, user: User, now: datetime) -> CartOutput:
         )
 
     profile = user.profile
-    quantities = _quantities(cart)
+    quantities = quantities_in(cart)
     total = cart_total(quantities)
     budget = profile.default_budget
     block = check_cart(cart.restaurant, quantities, cart.max_total, profile, now)
     return CartOutput(
         restaurant=RestaurantOutput(**restaurant_fields(cart.restaurant, profile, now)),
-        items=[_item_output(dish, quantity) for dish, quantity in quantities.items()],
+        items=[item_output(dish, quantity) for dish, quantity in quantities.items()],
         total=total,
         max_total=cart.max_total,
         over_default_budget_by=total - budget if budget and total > budget else None,
@@ -88,7 +88,7 @@ def change_cart(session: Session, user: User, change: CartChange, now: datetime)
 
 def _after_change(cart: Cart, dish: Dish, change: CartChange) -> dict[Dish, int]:
     """What the cart would hold after this change. Does not modify the cart."""
-    quantities = {} if change.start_new_cart else _quantities(cart)
+    quantities = {} if change.start_new_cart else quantities_in(cart)
 
     if quantities and cart.restaurant_id != dish.restaurant_id:
         raise Refusal(
@@ -118,7 +118,7 @@ def _after_change(cart: Cart, dish: Dish, change: CartChange) -> dict[Dish, int]
     return quantities
 
 
-def _active_cart(user: User):
+def active_cart(user: User):
     return select(Cart).where(Cart.user_id == user.id, Cart.status == "active")
 
 
@@ -136,11 +136,11 @@ def _lock_cart(session: Session, user: User, restaurant: Restaurant) -> Cart:
         )
     )
     session.execute(create_if_missing)
-    locked = _active_cart(user).with_for_update().execution_options(populate_existing=True)
+    locked = active_cart(user).with_for_update().execution_options(populate_existing=True)
     return session.scalars(locked).one()
 
 
-def _quantities(cart: Cart) -> dict[Dish, int]:
+def quantities_in(cart: Cart) -> dict[Dish, int]:
     return {item.dish: item.quantity for item in sorted(cart.items, key=lambda i: i.dish_id)}
 
 
@@ -156,7 +156,7 @@ def _save_quantities(cart: Cart, quantities: dict[Dish, int]) -> None:
             cart.items.append(CartItem(dish=dish, quantity=quantity))
 
 
-def _item_output(dish: Dish, quantity: int) -> CartItemOutput:
+def item_output(dish: Dish, quantity: int) -> CartItemOutput:
     return CartItemOutput(
         dish_id=dish.id,
         name=dish.name,

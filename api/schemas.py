@@ -1,5 +1,6 @@
 """Shapes of the JSON that the API accepts and returns."""
 
+from datetime import datetime
 from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, Field, StringConstraints, model_validator
@@ -175,6 +176,76 @@ class CartOutput(BaseModel):
     cannot_verify: list[str] = Field(
         description="Your allergies that restaurants do not declare, so we cannot check them"
     )
+
+
+# --- Ordering ---
+
+
+class Check(BaseModel):
+    """One of the user's wishes and whether this order meets it. Powers the UI's receipt."""
+
+    label: str
+    passed: bool
+    detail: str
+
+
+class DeliveryAddress(BaseModel):
+    locality: str
+    city: str
+
+
+class PreviewOutput(BaseModel):
+    confirmation_id: str = Field(description="Pass this to place_order after the user says yes")
+    expires_at: datetime
+    restaurant_id: str
+    restaurant_name: str
+    items: list[CartItemOutput]
+    item_total: int
+    fees: int = Field(description="Twiggy charges no fees, so this is always 0")
+    total: int
+    eta_minutes: int
+    delivery_address: DeliveryAddress
+    checks: list[Check]
+    acknowledgement_required: list[str] = Field(
+        description="What place_order needs besides the confirmation id. Empty means nothing."
+    )
+    unverified_allergens: list[str] = Field(
+        description="Allergies we cannot check. The user must accept this risk before ordering."
+    )
+    instructions: str
+
+
+class PlaceOrderInput(BaseModel):
+    confirmation_id: str = Field(max_length=100)
+    acknowledged_total: int | None = Field(
+        default=None,
+        description="Only if the preview asks for it: the exact total, typed or tapped by the user",
+    )
+    acknowledged_unverified_allergens: list[str] = Field(
+        default=[],
+        max_length=20,
+        description="Only if the preview asks for it, after the user accepts that risk",
+    )
+
+
+class TimelineStep(BaseModel):
+    status: str
+    at: datetime
+    reached: bool
+
+
+class OrderOutput(BaseModel):
+    order_id: str
+    status: Literal["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"]
+    restaurant_id: str
+    restaurant_name: str
+    items: list[CartItemOutput]
+    total: int
+    placed_at: datetime
+    estimated_delivery_at: datetime
+    delivery_address: DeliveryAddress
+    timeline: list[TimelineStep]
+    can_cancel: bool
 
 
 class ErrorDetail(BaseModel):
