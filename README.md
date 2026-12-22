@@ -1,7 +1,7 @@
 # Twiggy Genie
 
 Food ordering for AI assistants: a Commerce API, an MCP server and the Genie chat app.
-Work in progress. So far: accounts, restaurant search, menus, carts, ordering with confirmation ids, order tracking and eval tokens.
+Work in progress. So far: accounts, restaurant search, menus, carts, ordering with confirmation ids, order tracking, eval tokens and the MCP server.
 
 ## Local setup (Windows, PowerShell)
 
@@ -42,7 +42,10 @@ curl -X POST http://127.0.0.1:8000/api/eval/token \
   -d '{"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500}'
 ```
 
-It returns `{"token": "..."}`, to be used as the bearer token for `/mcp` (not built yet).
+It returns `{"token": "..."}`. Use it as the bearer token for the MCP server at
+`http://127.0.0.1:8000/mcp` (Streamable HTTP), which has eight tools: `search_restaurants`,
+`get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order` and
+`cancel_order`.
 
 ## Tests
 

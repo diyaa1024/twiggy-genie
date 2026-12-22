@@ -186,6 +186,44 @@ Entries marked "planned" are designed but not built yet.
 - Allowed only in PLACED and ACCEPTED, before the kitchen starts cooking. The order row is
   locked, so two cancels cannot both succeed.
 
+## MCP server (23 Dec 2026)
+
+### SDK version 2, so `MCPServer` instead of `FastMCP`
+- The plan said FastMCP. The current official SDK (2.4) renamed it to `MCPServer`; the old import
+  raises an error. I checked the docs and the installed code rather than rely on memory.
+- **Alternative:** pin `mcp<2` to keep the old name. Rejected: it means starting on an old version.
+
+### Tools are thin wrappers
+- Each tool calls the same function as the matching REST route (`change_cart`, `preview_order`...).
+  The tools hold descriptions and types, not rules, so there is no second copy to get out of date.
+
+### Bearer token: checked at the door, then used to find the user
+- `RequireBearerToken` refuses any `/mcp` request without a valid token with a 401.
+- Each tool then looks up the user from the token itself, never from an argument, so a model
+  cannot ask to act as someone else.
+- **Alternative:** the SDK's built-in auth. It expects an OAuth login server and advertises one to
+  clients. We only have simple tokens, so it would point clients at a server that does not exist.
+
+### Stateless, plain JSON
+- No session is kept between requests, so a restart or a sleeping host loses nothing.
+- The session manager may only be started once per app. The app does that once at startup; the
+  REST tests skip startup for this reason.
+
+### Errors a model can act on
+- Refusals come back as tool errors holding `code`, `message` and `hint` as JSON, never a stack trace.
+
+### Descriptions: screened, labelled and withheld when suspicious
+- `api/injection.py` flags text that addresses an AI, or that contains hidden characters. It flags
+  exactly the 8 injected restaurants in the dataset and none of the other 112.
+- Flagged text is withheld whole; the rest is returned as `untrusted_description`.
+- **Limitation:** pattern matching will miss a cleverly worded attack. That is why it is only the
+  second line of defence. The first is that every action is checked in code, so even a fooled
+  model cannot add an unsafe dish or order without a valid confirmation.
+
+### Host names
+- `/mcp` only answers requests addressed to localhost or to a name in `PUBLIC_HOSTS`. This must be
+  set to the live domain when we deploy, or every MCP request is refused with a 421.
+
 ## Known limitations
 
 - **An acknowledgement does not prove that a human agreed.** The model can see the total or the
@@ -195,6 +233,5 @@ Entries marked "planned" are designed but not built yet.
   9 are blocked by the user's allergy. Genie must offer honest alternatives.
 - **The eval token rate limit is per address and in memory.** It resets on restart. Behind the
   host's proxy it needs the real client address, which must be set up when we deploy.
-- **Restaurant descriptions are not returned yet.** They wait for the prompt-injection filter.
 - **A model could raise the stated limit by sending a higher `max_total`.** The hint tells it not to,
   but the server cannot know what the user really said. The usual-budget and ₹2,000 confirmations still apply at `place_order`.
