@@ -221,6 +221,8 @@ class OrderItem(Base):
     unit_price: Mapped[int]
     quantity: Mapped[int]
 
+    dish: Mapped[Dish] = relationship()
+
 
 class OrderEvent(Base):
     __tablename__ = "order_events"

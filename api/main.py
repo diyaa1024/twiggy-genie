@@ -8,11 +8,13 @@ from api.cart_routes import router as cart_router
 from api.catalogue_routes import router as catalogue_router
 from api.errors import Refusal
 from api.eval_routes import router as eval_router
+from api.order_routes import router as order_router
 
 app = FastAPI(title="Twiggy")
 app.include_router(auth_router)
 app.include_router(catalogue_router)
 app.include_router(cart_router)
+app.include_router(order_router)
 app.include_router(eval_router)
 
 
