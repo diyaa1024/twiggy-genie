@@ -146,6 +146,22 @@ def test_a_fooled_model_cannot_order(base_url, brain):
                              "preview_order", "track_order"}  # fmt: skip
 
 
+def test_a_message_that_is_not_an_order_cannot_touch_the_cart(base_url, brain):
+    brain.wishes.append(Wish(kind="other"))
+    brain.steps += [[("add_to_cart", {"dish_id": "D1"})], "Hello!"]
+    assert tools(Chat(base_url).say("hi")) == []
+    assert not brain.offered & {"add_to_cart", "preview_order"}
+
+
+def test_a_busy_model_says_so(base_url, brain):
+    class GoogleRateLimitError(Exception):
+        pass
+
+    brain.wishes.append(DOSA)
+    brain.steps.append(GoogleRateLimitError())
+    assert "try again in a minute" in Chat(base_url).say("dosa")[-1]["message"]
+
+
 def test_a_change_after_the_preview_makes_the_old_one_void(base_url, brain):
     chat = Chat(base_url)
     preview_a_dosa(brain, chat)
@@ -209,6 +225,11 @@ def test_cancelling_needs_a_yes(base_url, brain):
     assert tools(chat.say("no")) == []
     chat.say("cancel my order")
     assert tools(chat.say("yes")) == [("cancel_order", True)]
+
+
+def test_cancelling_with_no_order(base_url, brain):
+    brain.wishes.append(Wish(kind="cancel_order"))
+    assert text(Chat(base_url).say("cancel my order")) == "You have no order to cancel."
 
 
 def test_a_model_that_never_stops_is_stopped(base_url, brain):

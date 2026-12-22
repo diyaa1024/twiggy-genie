@@ -34,6 +34,8 @@ from api.agent.stated_limits import apply_stated_limits, broken_limit, dishes_in
 MODEL_TOOLS = {
     "search_restaurants", "get_menu", "add_to_cart", "view_cart", "preview_order", "track_order",
 }  # fmt: skip
+# Enough to answer a question. A message that is not about ordering must not touch the cart.
+READ_TOOLS = {"search_restaurants", "get_menu", "view_cart", "track_order"}
 MAX_MODEL_CALLS = 8  # per message, so a confused model cannot loop forever
 MESSAGES_REMEMBERED = 40
 
@@ -116,7 +118,8 @@ async def act(state: State, runtime: Runtime[Tools]) -> dict:
     twiggy, brain = runtime.context.twiggy, runtime.context.brain
     wish = Wish(**state["wish"])
     seen = dict(state.get("seen", {}))
-    schemas = await twiggy.schemas(MODEL_TOOLS)
+    allowed = MODEL_TOOLS if wish.kind in ("order", "edit_cart", "checkout") else READ_TOOLS
+    schemas = await twiggy.schemas(allowed)
     new: list[AnyMessage] = []
 
     for _ in range(MAX_MODEL_CALLS):
@@ -133,7 +136,7 @@ async def act(state: State, runtime: Runtime[Tools]) -> dict:
 
         preview = None
         for call in reply.tool_calls:
-            result = await _run_model_call(twiggy, call, wish, state, seen)
+            result = await _run_model_call(twiggy, call, allowed, wish, state, seen)
             new.append(ToolMessage(result.for_model(), tool_call_id=call["id"]))
             if result.ok:
                 seen |= dishes_in(result.data)
@@ -149,10 +152,10 @@ async def act(state: State, runtime: Runtime[Tools]) -> dict:
 
 
 async def _run_model_call(
-    twiggy: TwiggyTools, call: dict, wish: Wish, state: State, seen: dict
+    twiggy: TwiggyTools, call: dict, allowed: set[str], wish: Wish, state: State, seen: dict
 ) -> ToolResult:
     name = call["name"]
-    if name not in MODEL_TOOLS:
+    if name not in allowed:
         # The model was never offered this tool, but models sometimes invent calls.
         return ToolResult(False, {"code": "not_available", "message": f"You cannot call {name}."})
     arguments = apply_stated_limits(name, call["args"], wish)
@@ -224,7 +227,8 @@ async def _ask_to_cancel(runtime: Runtime[Tools]) -> dict:
     result = await runtime.context.twiggy.call("track_order")
     pending = None
     if not result.ok:
-        text = result.data["message"]
+        missing = result.data["code"] == "order_not_found"
+        text = "You have no order to cancel." if missing else result.data["message"]
     elif not result.data["can_cancel"]:
         status = result.data["status"].replace("_", " ").lower()
         text = f"That order is {status}, so it can't be cancelled now."

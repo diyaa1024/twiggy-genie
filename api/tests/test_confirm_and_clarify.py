@@ -56,6 +56,7 @@ def test_a_bare_no_is_different_from_a_change():
     ("wish", "cart_is_empty", "slot"),
     [
         (Wish(kind="order"), True, "what_to_eat"),  # "something nice"
+        (Wish(kind="order", preferences=["nice", "something good"]), True, "what_to_eat"),
         (Wish(kind="edit_cart"), True, "which_dish"),  # "make it two" with nothing chosen
         (Wish(kind="edit_cart"), False, None),
         (Wish(kind="checkout"), False, None),

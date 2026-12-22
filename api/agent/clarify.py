@@ -8,13 +8,16 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from api.words import words
+
 
 class Wish(BaseModel):
     """What the user's latest message asks for. Leave anything they did not say empty."""
 
     kind: Literal["order", "edit_cart", "checkout", "show_cart", "track", "cancel_order", "other"] = Field(
-        description="order: wants food. edit_cart: change something already chosen or 'make it two'. "
-        "checkout: wants to order what is in the cart. other: greetings and questions."
+        description="order: wants food, however vaguely ('something nice', 'I am hungry'), or accepts "
+        "a dish Genie suggested. edit_cart: change something already chosen or 'make it two'. "
+        "checkout: wants to order what is in the cart. other: only greetings and questions."
     )
     dish_or_cuisine: str | None = Field(None, description="A named dish, ingredient, course or cuisine")
     restaurant: str | None = Field(None, description="A named restaurant")
@@ -53,11 +56,16 @@ def needs_clarification(wish: Wish, cart_is_empty: bool, last_asked: str | None)
     return question
 
 
+# Words that sound like a preference but do not narrow the choice.
+VAGUE = {"nice", "good", "tasty", "yummy", "something", "anything", "food", "accha", "kuch", "best"}
+
+
 def says_what(wish: Wish) -> bool:
+    preferences = [p for p in wish.preferences if not words(p) <= VAGUE]
     return bool(
         wish.dish_or_cuisine
         or wish.restaurant
-        or wish.preferences
+        or preferences
         or wish.avoid_allergens
         or wish.veg_only
         or wish.max_total

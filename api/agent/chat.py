@@ -29,16 +29,22 @@ async def run_turn(brain: Brain, token: str, thread_id: str, message: str) -> As
                 stream_mode="custom",
             ):
                 yield event
-    except Exception:
+    except Exception as error:
         # Details go to the log only: they could include internal addresses.
         log.exception("Genie could not finish a message")
-        yield {
-            "type": "error",
-            "message": "Sorry, something went wrong on my side. Please try again.",
-        }
+        busy = "I'm getting a lot of requests. Please try again in a minute."
+        broken = "Sorry, something went wrong on my side. Please try again."
+        yield {"type": "error", "message": busy if _is_rate_limit(error) else broken}
     yield {"type": "done"}
 
 
 def _emit(event: dict) -> None:
     """Adds a tool event to the stream of whichever graph run is calling."""
     get_stream_writer()(event)
+
+
+def _is_rate_limit(error: BaseException) -> bool:
+    # The MCP client wraps errors in groups, so look inside.
+    if isinstance(error, BaseExceptionGroup):
+        return any(_is_rate_limit(inner) for inner in error.exceptions)
+    return "RateLimit" in type(error).__name__  # Gemini's and Groq's have different classes
