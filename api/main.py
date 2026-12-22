@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 from api.auth_routes import router as auth_router
 from api.cart_routes import router as cart_router
 from api.catalogue_routes import router as catalogue_router
+from api.chat_routes import router as chat_router
 from api.errors import Refusal
 from api.eval_routes import router as eval_router
 from api.mcp_http import mcp_app
@@ -30,6 +31,7 @@ app.include_router(catalogue_router)
 app.include_router(cart_router)
 app.include_router(order_router)
 app.include_router(eval_router)
+app.include_router(chat_router)
 
 
 @app.exception_handler(Refusal)

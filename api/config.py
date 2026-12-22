@@ -39,6 +39,9 @@ CANCELLABLE = ("PLACED", "ACCEPTED")
 # about 40, so this stops abuse without getting in the way of testing.
 EVAL_TOKENS_PER_MINUTE = 60
 
+# Chat messages per user per minute. Each one costs several model calls.
+CHAT_MESSAGES_PER_MINUTE = 15
+
 
 def database_url() -> str:
     url = _required("DATABASE_URL")
@@ -64,3 +67,8 @@ def _required(name: str) -> str:
     if not value:
         raise RuntimeError(f"{name} is not set. See .env.example.")
     return value
+
+
+def mcp_url() -> str:
+    """Where Genie finds the MCP server. By default, this same app."""
+    return os.environ.get("MCP_URL", "http://127.0.0.1:8000/mcp")
