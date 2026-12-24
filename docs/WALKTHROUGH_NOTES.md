@@ -328,6 +328,28 @@ Entries marked "planned" are designed but not built yet.
 - The cart and an active order come back, because they are in Postgres. The chat text comes back from
   sessionStorage, which the browser forgets when the tab is closed or you log out.
 
+## Brand and landing page (25 Dec 2026)
+
+### Anyone can see the landing page
+- Before, a visitor's first screen was a login form, which said nothing about the product.
+- A wish typed before signing up waits in sessionStorage. The home page sends it once there is an
+  account, and `takeWish` removes it first, so it is sent only once.
+
+### All motion is CSS, with no animation library
+- `web/app/landing.css` holds it. **Alternative:** GSAP or Framer Motion. Rejected: another dependency
+  to download and explain, for effects that CSS can do.
+- The tiffin packs itself with CSS scroll timelines (`animation-timeline`). A browser without them
+  shows the finished tiffin.
+- Each animation only says where a thing comes from, so without motion the finished page is there.
+  People who ask their device for less motion get exactly that.
+- The slides stop moving by themselves once someone uses them, so text never changes while typing.
+
+### Bug found: a request failed now and then
+- uvicorn closes a connection after 5 idle seconds. The Next.js server sometimes reused one at that
+  same moment, and the page said "Something went wrong".
+- **Fix:** the API keeps connections for 75 seconds, and the page tries a failed read once more.
+- **Orders are never retried automatically.** The first try may have worked with only the answer lost.
+
 ## Known limitations
 
 - **The web app has no automated tests.** It is type-checked and linted, and I tried it by hand on

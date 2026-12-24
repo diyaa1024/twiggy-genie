@@ -3,13 +3,23 @@
 Status: approved on 23 Dec 2026, and built in `web/`. The mock-up: open [ui-spec.html](ui-spec.html) in a browser.
 The screens are a mock-up with sample data. They do not call the API.
 
+## Brand
+
+- **Idea:** a hand-painted Indian street-food poster. Flat colour, ink outlines, solid shadows.
+- **Logo:** "Twiggy" in cut-out letters, with a "genie" tag. The letters hop when you point at them.
+- **Genie:** a character in brinjal purple who lives in the lamp. Rub it for a ready-made wish.
+- **Landing page:** three slides (wish, rules, your yes), a tiffin that packs itself as you scroll,
+  the cuisines, and sign up. Phones get the same scenes, stacked.
+- The reference recordings gave the poster feel, the slide control and the scroll idea. The drawings,
+  type, colours and words are our own.
+
 ## Pages
 
 Added after the first trial, because one chat screen was too empty to order from.
 
 | Page | What it is for |
 |---|---|
-| `/` | Ask Genie, or browse restaurants by cuisine or dish |
+| `/` | Landing page for visitors. Signed in: ask Genie, or browse restaurants by cuisine or dish |
 | `/restaurant/{id}` | Menu with Add buttons. Dishes you can't eat are folded away, with the reason |
 | `/cart` | The slip: bill, checks, place order, then tracking |
 | `/orders` | Orders on their way, and past ones |
@@ -45,9 +55,12 @@ On a phone the slip sits in the chat, under Genie's reply. With no food chosen t
 | Ink | `#2A1E17` | Text and icons, and text on saffron |
 | Saffron | `#E8871E` | The one main button |
 | Chilli | `#B3261E` | Refusals and the stamp |
-| Leaf | `#2E7D32` | Veg marks and ticks |
+| Leaf | `#2E7D32` | Veg marks, ticks, second slide |
+| Turmeric | `#F9BE3C` | Accent: first slide, your chat messages |
+| Brinjal | `#6B2A5B` | Accent: Genie |
 
-- Fraunces: headings, restaurant names, totals, the stamp. Inter: everything else, 16px, never under 14px.
+- Shrikhand: logo, headings, bursts, the stamp. It has one weight, so never bold. Anek Latin: everything
+  else, 17px, never under 14px. It also sets every price.
 - Light theme only. Touch targets are at least 44px.
 
 ## Components
