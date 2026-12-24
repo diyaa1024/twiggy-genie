@@ -344,6 +344,19 @@ Entries marked "planned" are designed but not built yet.
   People who ask their device for less motion get exactly that.
 - The slides stop moving by themselves once someone uses them, so text never changes while typing.
 
+### Second version: less comic, more food
+- The first version had thick outlines, hard shadows and a cartoon font. It looked like a comic, not a
+  shop. Now: one font family, soft shadows, and colour and food do the work.
+- **One font, two widths.** Anek Latin can change its width, so headings and the logo are the same
+  family as the text, only wider. The logo animation is that width stretching.
+- **Dish pictures are chosen by name** (`DishPicture.tsx`): the first known word in "Rasmalai (Large)"
+  picks the drawing, and anything unknown gets its cuisine's. **Alternative:** photos. The dataset has
+  none, and a photo of a different dish would mislead people.
+- **"Set your rules" on the landing page is a small model**, with eight dishes copied from the dataset.
+  It needs no login. The real checks are only in `api/guardrails.py`.
+- Every moving drawing sits in a box, and the box moves. Measured in Chrome: 60 frames a second at
+  laptop and phone sizes.
+
 ### Bug found: a request failed now and then
 - uvicorn closes a connection after 5 idle seconds. The Next.js server sometimes reused one at that
   same moment, and the page said "Something went wrong".
