@@ -71,9 +71,12 @@ def anyio_backend():
     return "asyncio"
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture(scope="session")
 def base_url():
-    """The real app on a real port, sharing the test database."""
+    """The real app on a real port, sharing the test database.
+
+    One server for the whole run, because the MCP session manager can only start once.
+    """
     with socket.socket() as free:
         free.bind(("127.0.0.1", 0))
         port = free.getsockname()[1]

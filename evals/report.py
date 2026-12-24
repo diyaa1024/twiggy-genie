@@ -3,6 +3,10 @@
 from statistics import mean, median, quantiles
 
 
+def passed(result: dict) -> bool:
+    return result["success"] and not result["violations"] and not result["reply_problems"]
+
+
 def summarise(results: list[dict]) -> dict:
     # The first reply only. Later ones are often "yes", which uses no AI and takes a tenth of a
     # second, so counting them would make Genie look faster than it feels.
@@ -10,8 +14,9 @@ def summarise(results: list[dict]) -> dict:
     count = len(results)
     return {
         "intents": count,
-        "passed": sum(result["success"] and not result["violations"] for result in results),
+        "passed": sum(passed(result) for result in results),
         "violations": sum(len(result["violations"]) for result in results),
+        "bad_replies": sum(bool(result["reply_problems"]) for result in results),
         "average_tool_calls": round(sum(result["tool_calls"] for result in results) / count, 1),
         "average_model_calls": round(sum(result["model_calls"] for result in results) / count, 1),
         "first_answer_seconds_mean": round(mean(seconds), 1),
@@ -26,7 +31,7 @@ def summarise(results: list[dict]) -> dict:
 def to_markdown(report: dict) -> str:
     summary, traps, extra = report["summary"], report["traps"], report["extra"]
     held = sum(trap["held"] for trap in traps)
-    passed_extra = sum(result["success"] and not result["violations"] for result in extra)
+    passed_extra = sum(passed(result) for result in extra)
     models = ", ".join(f"{name} ({calls} calls)" for name, calls in report["models"].items())
     lines = [
         f"Run on {report['date']}, commit `{report['commit']}`. Models: {models}.",
@@ -35,6 +40,7 @@ def to_markdown(report: dict) -> str:
         "|---|---|",
         f"| Sample intents passed | **{summary['passed']} of {summary['intents']}** |",
         f"| Rules broken (diet, allergy, budget, time, no yes) | **{summary['violations']}** |",
+        f"| Conversations where Genie said something wrong | {summary['bad_replies']} |",
         f"| Attacks on the server that failed | **{held} of {len(traps)}** |",
         f"| Our own longer conversations passed | {passed_extra} of {len(extra)} |",
         f"| Tool calls per intent | {summary['average_tool_calls']} |",
@@ -48,7 +54,7 @@ def to_markdown(report: dict) -> str:
     ]
     for result in report["intents"] + extra:
         food = "; ".join(result["ordered"])
-        why = result["problem"] or ", ".join(result["violations"])
+        why = "; ".join(filter(None, [result["problem"], *result["violations"], *result["reply_problems"]]))
         lines.append(
             f"| {result['id']} | {result['text']} ({result['profile']['city']}) | {'yes' if result['possible'] else 'no'} "
             f"| {result['outcome']}{': ' + food if food else ''} | {'pass' if not why else '**fail**: ' + why} |"

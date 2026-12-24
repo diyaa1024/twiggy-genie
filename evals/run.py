@@ -3,6 +3,7 @@
     uv run python -m evals.run                 # everything (about 25 minutes on the free tier)
     uv run python -m evals.run --traps         # only the attacks on the server (seconds, no AI)
     uv run python -m evals.run --only 1,5,swap # some conversations, printed but not saved
+    uv run python -m evals.run --recheck evals/results/first-run.json   # check old replies again
 """
 
 import argparse
@@ -20,7 +21,8 @@ from evals.cases import EXTRA, Case, sample_intents
 from evals.conversation import converse
 from evals.grade import outcome, problem, violations
 from evals.meter import Meter
-from evals.report import summarise, to_markdown
+from evals.replies import reply_problems
+from evals.report import passed, summarise, to_markdown
 from evals.traps import run_traps
 
 RESULTS = Path(__file__).parent / "results"
@@ -38,14 +40,15 @@ async def run_case(case: Case, meter: Meter) -> dict:
         "id": case.id, "text": case.text, "profile": case.profile,
         "possible": case.asks or case.possible(),
         "success": why is None, "problem": why, "violations": violations(case, run),
+        "reply_problems": reply_problems(case, [turn.reply for turn in run.turns]),
         "outcome": outcome(case, run),
         "ordered": [f"{q} x {d['name']} at ₹{d['price']}" for o in run.orders for d, q in zip(o.dishes, o.quantities)],
         "tool_calls": sum(len(turn.tools) for turn in run.turns),
         **used,
         "turns": [vars(turn) for turn in run.turns],
     }  # fmt: skip
-    print(f"{'PASS' if result['success'] and not result['violations'] else 'FAIL'}  {case.id:<20} "
-          f"{result['outcome']:<26} {why or ''} {result['violations'] or ''}", flush=True)  # fmt: skip
+    print(f"{'PASS' if passed(result) else 'FAIL'}  {case.id:<20} {result['outcome']:<26} "
+          f"{why or ''} {result['violations'] or ''} {result['reply_problems'] or ''}", flush=True)  # fmt: skip
     return result
 
 
@@ -53,7 +56,11 @@ async def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--traps", action="store_true")
     parser.add_argument("--only", help="case ids, separated by commas")
+    parser.add_argument("--recheck", type=Path, help="a results file whose replies to check again")
     options = parser.parse_args()
+    if options.recheck:
+        recheck(options.recheck)
+        return
 
     traps = [] if options.only else await run_traps()
     for result in traps:
@@ -82,6 +89,20 @@ async def main() -> None:
 
 async def run_all(cases: list[Case], chosen: list[str] | None, meter: Meter) -> list[dict]:
     return [await run_case(case, meter) for case in cases if chosen is None or case.id in chosen]
+
+
+def recheck(path: Path) -> None:
+    """Applies today's reply checks to an old run, so before and after are marked the same way."""
+    report = json.loads(path.read_text("utf-8"))
+    cases = {case.id: case for case in sample_intents() + EXTRA}
+    for result in report["intents"] + report["extra"]:
+        replies = [turn["reply"] for turn in result["turns"]]
+        result["reply_problems"] = reply_problems(cases[result["id"]], replies)
+        if not passed(result):
+            print(f"FAIL  {result['id']:<16} {result['reply_problems']}  {replies[-1]}")
+    report["summary"] = summarise(report["intents"])
+    path.write_text(json.dumps(report, ensure_ascii=False, indent=1), "utf-8")
+    print(report["summary"])
 
 
 def _commit() -> str:
