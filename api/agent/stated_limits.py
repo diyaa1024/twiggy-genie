@@ -25,6 +25,7 @@ def apply_stated_limits(name: str, arguments: dict, wish: Wish) -> dict:
 def dishes_in(output: dict) -> dict[str, dict]:
     """Every dish in a search, menu or cart result, by id."""
     found = [*output.get("dishes", []), *output.get("items", [])]
+    found += (output.get("nothing_found") or {}).get("alternatives", [])
     for restaurant in output.get("restaurants", []):
         found += restaurant["top_dishes"]
     return {

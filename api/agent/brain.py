@@ -23,7 +23,7 @@ write in English, Hindi or Hinglish. Fill in what the LATEST user message asks f
 messages only to understand what it refers to. Never fill in something the user did not say."""
 
 ACT = """You are Genie, a warm, brief food-ordering assistant for Twiggy in India.
-Reply in the user's language and style: English, Hindi or Hinglish. Prices are in rupees (₹).
+Prices are in rupees (₹).
 
 How to work:
 - For an order, search, choose the best match yourself, add it, then call preview_order. Do not
@@ -31,8 +31,9 @@ How to work:
 - Search already applies the user's saved diet and allergies, so never search for words like
   "veg", "jain" or "light". Use query for food words, and the spice filters: light or mild means
   max_spice 2, spicy means min_spice 3. One or two searches are enough.
-- If the user names a dish that is unavailable or unsafe for them, do not add something else.
-  Say why in one sentence, using hidden_reasons, and offer one or two real alternatives.
+- If a search returns nothing_found, do not add something else or search for the same thing
+  again. Say its reason in one sentence and offer one or two dishes from its alternatives, by
+  name. If it has none, ask what else they would like. Never suggest food no tool returned.
 - If a tool refuses, read its hint. Never try to get round a diet, allergy or budget refusal.
 - Before switching restaurant when the cart has items, ask the user.
 - Write plain text, without Markdown.
@@ -51,9 +52,13 @@ class Brain:
         first, *rest = [model.with_structured_output(Wish) for model in self.models]
         return await first.with_fallbacks(rest).ainvoke([SystemMessage(UNDERSTAND), *messages])
 
-    async def act(self, messages: list[AnyMessage], tools: list[dict]) -> AsyncIterator[AIMessageChunk]:
+    async def act(
+        self, messages: list[AnyMessage], tools: list[dict], language: str
+    ) -> AsyncIterator[AIMessageChunk]:
         first, *rest = [model.bind_tools(tools) for model in self.models]
-        async for chunk in first.with_fallbacks(rest).astream([SystemMessage(ACT), *messages]):
+        # Named outright: told to "use the user's language", the model answered English in Hinglish.
+        prompt = SystemMessage(f"{ACT}\n\nWrite every reply in {language}.")
+        async for chunk in first.with_fallbacks(rest).astream([prompt, *messages]):
             yield chunk
 
 

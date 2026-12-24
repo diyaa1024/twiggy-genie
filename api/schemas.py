@@ -67,6 +67,7 @@ class SearchFilters(BaseModel):
     restaurant_name: str | None = Field(default=None, max_length=100)
     cuisine: str | None = Field(default=None, max_length=50)
     veg_only: bool = False
+    jain_only: bool = False
     max_price: int | None = Field(default=None, gt=0, description="Highest price for one dish")
     min_rating: float | None = Field(default=None, ge=0, le=5, description="Restaurant rating")
     max_eta_minutes: int | None = Field(default=None, gt=0)
@@ -118,6 +119,18 @@ class SearchResult(RestaurantOutput):
     top_dishes: list[DishOutput] = Field(description="The best-rated matching dishes")
 
 
+class Alternative(DishOutput):
+    restaurant_id: str
+    restaurant_name: str
+
+
+class NothingFound(BaseModel):
+    reason: str = Field(description="The true reason. Tell the user this, not a guess")
+    alternatives: list[Alternative] = Field(
+        description="Real dishes, safe for this user, that can be ordered now. Offer only these"
+    )
+
+
 class SearchOutput(BaseModel):
     restaurants: list[SearchResult]
     total_restaurants: int = Field(description="How many matched, including any beyond the limit")
@@ -125,6 +138,7 @@ class SearchOutput(BaseModel):
         description="Dishes that fit the search but are not allowed for you"
     )
     hidden_reasons: list[str]
+    nothing_found: NothingFound | None = Field(description="Set only when no restaurant matched")
 
 
 class MenuOutput(BaseModel):

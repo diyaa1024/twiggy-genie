@@ -14,6 +14,11 @@ from api.words import words
 class Wish(BaseModel):
     """What the user's latest message asks for. Leave anything they did not say empty."""
 
+    language: Literal["English", "Hindi", "Hinglish"] = Field(
+        "English",
+        description="Language of the latest message. Judge by its grammar words, never by dish names: "
+        "'paneer biryani please' is English, 'biryani mangwa do' is Hinglish",
+    )
     kind: Literal["order", "edit_cart", "checkout", "show_cart", "track", "cancel_order", "other"] = Field(
         description="order: wants food, however vaguely ('something nice', 'I am hungry'), or accepts "
         "a dish Genie suggested. edit_cart: change something already chosen or 'make it two'. "
@@ -37,23 +42,32 @@ class Question(BaseModel):
     text: str
 
 
+QUESTIONS = {
+    "what_to_eat": {
+        "English": "Happy to help! What are you in the mood for: a dish, a cuisine, or something "
+        "like spicy, light or sweet?",
+        "Hinglish": "Zaroor! Aapko kya khana hai: koi dish, koi cuisine, ya kuch spicy, light ya sweet?",
+        "Hindi": "ज़रूर! आपको क्या खाना है: कोई डिश, कोई क्विज़ीन, या कुछ तीखा, हल्का या मीठा?",
+    },
+    "which_dish": {
+        "English": "Your cart is empty at the moment. Which dish would you like?",
+        "Hinglish": "Aapka cart abhi khaali hai. Aapko kaunsi dish chahiye?",
+        "Hindi": "आपका कार्ट अभी खाली है। आपको कौन सी डिश चाहिए?",
+    },
+}
+
+
 def needs_clarification(wish: Wish, cart_is_empty: bool, last_asked: str | None) -> Question | None:
     """The one question to ask now, or None to act."""
-    question = None
+    slot = None
     if wish.kind == "order" and not says_what(wish):
-        question = Question(
-            slot="what_to_eat",
-            text="Happy to help! What are you in the mood for: a dish, a cuisine, or something "
-            "like spicy, light or sweet?",
-        )
+        slot = "what_to_eat"
     elif wish.kind in ("edit_cart", "checkout") and cart_is_empty and not says_what(wish):
-        question = Question(
-            slot="which_dish", text="Your cart is empty at the moment. Which dish would you like?"
-        )
+        slot = "which_dish"
     # Never the same question twice in a row: if the answer was still vague, do our best.
-    if question and question.slot == last_asked:
+    if slot is None or slot == last_asked:
         return None
-    return question
+    return Question(slot=slot, text=QUESTIONS[slot][wish.language])
 
 
 # Words that sound like a preference but do not narrow the choice.

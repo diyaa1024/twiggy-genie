@@ -13,7 +13,7 @@ from typing import Annotated, Literal, TypeVar
 from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
-from pydantic import Field
+from pydantic import Field, ValidationError
 from sqlalchemy.orm import Session
 
 from api.cart import change_cart, view_cart
@@ -66,7 +66,8 @@ def search_restaurants(
     Results only include dishes that are safe for this user's diet and allergies, with
     ETAs to their address. hidden_dish_count and hidden_reasons say what was left out and
     why, so you can explain it (e.g. every prawn dish contains shellfish). Restaurants
-    with accepting_orders false are shown but cannot take orders now.
+    with accepting_orders false are shown but cannot take orders now. If nothing matched,
+    nothing_found gives the true reason and real alternatives: do not repeat the search.
     """
     filters = SearchFilters(
         query=query, restaurant_name=restaurant_name, cuisine=cuisine, veg_only=veg_only,
@@ -120,8 +121,9 @@ def add_to_cart(
     try:
         change = CartChange(dish_id=dish_id, quantity=quantity, mode=mode,
                             max_total=max_total, start_new_cart=start_new_cart)  # fmt: skip
-    except ValueError as error:
-        raise ToolError(str(error)) from None
+    except ValidationError as error:
+        # Only the sentence: the full text shows internals a model cannot use.
+        raise ToolError(error.errors()[0]["msg"]) from None
     return _as_user(ctx, lambda session, user, now: change_cart(session, user, change, now))
 
 

@@ -89,6 +89,11 @@ def test_unsafe_dishes_are_hidden_and_explained(search):
         ({"max_price": 299}, ["R2"]),
         ({"min_rating": 4}, ["R2"]),
         ({"min_spice": 4}, ["R1"]),
+        ({"query": "something spicy"}, ["R1"]),  # descriptions become filters
+        ({"query": "light lunch"}, ["R2"]),
+        ({"query": "spicy biryani"}, []),
+        ({"query": "jain food"}, []),  # no test dish is Jain-friendly
+        ({"query": "vegetarian dinner"}, ["R1", "R2"]),
         ({"max_spice": 2}, ["R2"]),
         ({"max_eta_minutes": 13}, ["R2"]),  # D4: 10 cooking + 3 handover
         ({"max_eta_minutes": 12}, []),
@@ -96,6 +101,26 @@ def test_unsafe_dishes_are_hidden_and_explained(search):
 )
 def test_filters(search, filters, expected):
     assert found(search(**filters)) == expected
+
+
+@pytest.mark.parametrize(
+    ("filters", "reason"),
+    [
+        ({"query": "kung pao"}, "contains peanut"),
+        ({"query": "pizza", "max_price": 150}, "Nothing in Pune matches 'pizza', at any price"),
+        ({"query": "paneer", "max_price": 100}, "not within the price"),
+    ],
+)
+def test_an_empty_search_says_the_true_reason(search, filters, reason):
+    assert reason in search(**filters)["nothing_found"]["reason"]
+
+
+def test_alternatives_are_safe_open_and_within_the_price(search):
+    # D1 is the only dish that is safe for this user and sold by an open place in Pune.
+    offered = search(query="kung pao")["nothing_found"]["alternatives"]
+    assert [(d["id"], d["restaurant_name"]) for d in offered] == [("D1", "Biryani Hub 1")]
+    assert search(query="kung pao", max_price=299)["nothing_found"]["alternatives"] == []
+    assert search(query="paneer")["nothing_found"] is None
 
 
 def test_limit_still_reports_the_full_count(search):

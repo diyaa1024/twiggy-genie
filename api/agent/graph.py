@@ -124,7 +124,7 @@ async def act(state: State, runtime: Runtime[Tools]) -> dict:
 
     for _ in range(MAX_MODEL_CALLS):
         reply = None
-        async for chunk in brain.act(_recent(state["messages"]) + new, schemas):
+        async for chunk in brain.act(_recent(state["messages"]) + new, schemas, wish.language):
             reply = chunk if reply is None else reply + chunk
             if chunk.text:
                 runtime.stream_writer({"type": "text", "text": chunk.text})
@@ -163,7 +163,18 @@ async def _run_model_call(
         broken = broken_limit(arguments, state.get("avoid", []), state.get("veg_only", False), seen)
         if broken:
             return ToolResult(False, broken)
-    return await twiggy.call(name, **arguments)
+    result = await twiggy.call(name, **arguments)
+    if result.ok and result.data.get("nothing_found"):
+        # The server checked these against the profile. Check what was said in this chat too.
+        found = result.data["nothing_found"]
+        found["alternatives"] = [
+            dish for dish in found["alternatives"]
+            if not broken_limit(
+                {"dish_id": dish["id"]}, state.get("avoid", []), state.get("veg_only", False),
+                dishes_in({"dishes": [dish]}),
+            )
+        ]  # fmt: skip
+    return result
 
 
 async def _place(runtime: Runtime[Tools], pending: dict) -> Command:

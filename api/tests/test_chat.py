@@ -33,9 +33,9 @@ class ScriptedBrain:
     async def understand(self, messages):
         return self.wishes.pop(0)
 
-    async def act(self, messages, tools):
+    async def act(self, messages, tools, language):
         self.offered |= {tool["function"]["name"] for tool in tools}
-        self.read = messages
+        self.read, self.language = messages, language
         step = self.steps.pop(0)
         if isinstance(step, Exception):
             raise step
@@ -127,6 +127,26 @@ def test_vague_wish_gets_one_question_then_action(base_url, brain):
     assert "mood" in text(chat.say("something nice"))
     brain.steps.append("How about a Masala Dosa?")
     assert text(chat.say("anything")) == "How about a Masala Dosa?"
+
+
+def test_genie_is_told_which_language_to_use(base_url, brain):
+    chat = Chat(base_url)
+    brain.wishes += [Wish(kind="order", language="Hinglish"), DOSA]
+    assert "Aapko kya khana hai" in text(chat.say("kuch accha khilao"))
+    brain.steps.append("Which one?")
+    chat.say("dosa please")
+    assert brain.language == "English"
+
+
+def test_alternatives_respect_an_allergy_typed_in_chat(base_url, brain):
+    chat = Chat(base_url, allergens=[])
+    search = [("search_restaurants", {"query": "pizza"})]
+    for avoid, names in ([], {"Masala Dosa", "Lemon Rice"}), (["peanuts"], {"Masala Dosa"}):
+        brain.wishes.append(Wish(kind="order", dish_or_cuisine="pizza", avoid_allergens=avoid))
+        brain.steps += [search, "Sorry, no pizza."]
+        chat.say("pizza")
+        found = json.loads(brain.read[-1].content)["nothing_found"]
+        assert {dish["name"] for dish in found["alternatives"]} == names
 
 
 def test_make_it_two_with_an_empty_cart(base_url, brain):
