@@ -11,7 +11,7 @@ export default function CartPage() {
   const { slip } = useSite().genie;
   return (
     <main className="mx-auto w-full max-w-md px-4 pt-8 pb-16">
-      <h1 className="mb-6 font-display text-4xl font-bold">{slip ? TITLES[slip.kind] : "Your cart is empty"}</h1>
+      <h1 className="mb-6 font-display text-[2.6rem] leading-tight">{slip ? TITLES[slip.kind] : "Your cart is empty"}</h1>
       {slip ? <Slip slip={slip} /> : (
         <>
           <LampPicture className="w-44" />

@@ -20,9 +20,9 @@ export function Slip({ slip, onCancelled }: Props) {
   const address = slip.kind === "preview" ? slip.preview.delivery_address : slip.kind === "order" ? slip.order.delivery_address : null;
 
   return (
-    <div className="drop-shadow-sm">
+    <div className="slip-shadow">
       <section aria-label="Your order" className="slip relative p-5">
-        <h2 className="font-display text-xl font-bold">{name}</h2>
+        <h2 className="text-2xl font-extrabold">{name}</h2>
         {address && <p className="text-sm text-soft">To {address.locality}, {address.city}</p>}
         <ul className="mt-3 grid gap-3">
           {items.map((item) => (
@@ -31,7 +31,7 @@ export function Slip({ slip, onCancelled }: Props) {
           ))}
         </ul>
         <p className="mt-4 flex items-baseline justify-between border-t border-dashed border-edge pt-3">
-          Total <span className="font-display text-3xl font-bold">{rupees(total)}</span>
+          Total <span className="text-4xl font-extrabold">{rupees(total)}</span>
         </p>
 
         {slip.kind === "cart" && (

@@ -1,0 +1,175 @@
+/* The moving parts of the landing page. All of it is CSS: no animation library.
+   Every animation only says where things come FROM. So if a browser can't play one,
+   or the visitor has asked for less motion, the finished picture is simply there. */
+
+@layer components {
+  /* --- Logo: cut-out letters that hop when you point at them --- */
+  .logo-letter {
+    display: inline-block;
+    color: var(--color-paper);
+    margin-right: 0.07em;
+    -webkit-text-stroke: 0.17em var(--color-ink);
+    paint-order: stroke fill; /* the outline goes behind the letter, not over it */
+    text-shadow: 0.06em 0.08em 0 var(--color-ink);
+    transition: transform 260ms var(--ease-pop);
+    transition-delay: calc(var(--n) * 25ms);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .logo:hover .logo-letter {
+      transform: translateY(-14%) rotate(calc((var(--n) - 2.5) * 3deg));
+    }
+  }
+
+  /* --- Opening curtain, once per visit --- */
+  .curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    background: var(--color-chilli);
+    pointer-events: none;
+    visibility: hidden;
+    animation: curtain 1.5s var(--ease-quick);
+  }
+  .curtain .logo-letter {
+    animation: letter-in 420ms var(--ease-pop) backwards;
+    animation-delay: calc(var(--n) * 60ms + 80ms);
+  }
+
+  /* --- Hero --- */
+  .hero {
+    transition: background-color 450ms ease, color 450ms ease;
+  }
+  .hero-disc {
+    transition: background-color 450ms ease;
+    animation: disc-in 500ms var(--ease-quick) backwards;
+  }
+  /* The food slides in from the side you are heading to. */
+  .hero-food {
+    animation: food-in 620ms var(--ease-quick) backwards;
+    animation-delay: calc(var(--n) * 70ms);
+    /* Drifts a little with the pointer. Hero.tsx sets --mx and --my, from -1 to 1. */
+    translate: calc(var(--mx, 0) * var(--drift)) calc(var(--my, 0) * var(--drift));
+    transition: translate 500ms var(--ease-quick);
+  }
+  .hero-food svg {
+    filter: drop-shadow(5px 6px 0 var(--color-ink));
+  }
+  .hero-word {
+    display: inline-block;
+    animation: word-in 420ms var(--ease-quick) backwards;
+    animation-delay: calc(var(--n) * 45ms + 120ms);
+  }
+  .hero-burst {
+    animation: burst-in 420ms var(--ease-pop) 260ms backwards;
+  }
+  .hero-progress {
+    transform-origin: left;
+    animation: fill 7s linear;
+  }
+  .hero:hover .hero-progress,
+  .hero:focus-within .hero-progress {
+    animation-play-state: paused;
+  }
+  .spark {
+    animation: twinkle 2.6s ease-in-out calc(var(--n) * -0.7s) infinite;
+  }
+
+  /* --- The lamp --- */
+  .genie {
+    transition: transform 160ms var(--ease-quick);
+  }
+  .genie:active {
+    transform: scale(0.96) rotate(-3deg);
+  }
+  .genie-body {
+    transform-origin: 45% 100%;
+    animation: genie-sway 4s ease-in-out infinite;
+  }
+  .genie-out {
+    transform-origin: 45% 78%;
+    animation: genie-out 560ms var(--ease-pop);
+  }
+
+  /* --- Cuisines passing by --- */
+  .passing {
+    animation: passing 40s linear infinite;
+  }
+  .passing-row:hover .passing {
+    animation-play-state: paused;
+  }
+
+  /* --- The tiffin that packs itself as you scroll --- */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .tiffin-scene {
+        height: 280vh;
+        view-timeline: --tiffin block;
+      }
+      .tiffin-pin {
+        position: sticky;
+        top: 4rem;
+        height: calc(100dvh - 4rem);
+      }
+      /* --at is when this part arrives, as a share of the scroll through the scene. */
+      .tiffin-drop,
+      .tiffin-step,
+      .tiffin-stamp {
+        animation: drop linear backwards;
+        animation-timeline: --tiffin;
+        animation-range: contain var(--at) contain calc(var(--at) + 14%);
+      }
+      .tiffin-step {
+        animation-name: step-on;
+      }
+      .tiffin-stamp {
+        animation-name: stamp;
+      }
+    }
+  }
+}
+
+@keyframes curtain {
+  0%, 70% { visibility: visible; transform: none; }
+  100% { visibility: visible; transform: translateY(-100%); }
+}
+@keyframes letter-in {
+  from { opacity: 0; transform: translateY(60%) scale(0.7) rotate(-14deg); }
+}
+@keyframes disc-in {
+  from { opacity: 0; transform: rotate(12deg) scale(0.9); }
+}
+@keyframes food-in {
+  from { opacity: 0; transform: translateX(calc(var(--from) * 70%)) rotate(calc(var(--from) * 24deg)); }
+}
+@keyframes word-in {
+  from { opacity: 0; transform: translateY(45%) rotate(3deg); }
+}
+@keyframes burst-in {
+  from { opacity: 0; transform: scale(0.75) rotate(-16deg); }
+}
+@keyframes fill {
+  from { transform: scaleX(0); }
+}
+@keyframes twinkle {
+  50% { transform: scale(0.6) rotate(45deg); }
+}
+@keyframes genie-sway {
+  50% { transform: rotate(3deg) translateY(-2%); }
+}
+@keyframes genie-out {
+  from { opacity: 0.4; transform: scale(0.5, 0.3); }
+}
+@keyframes passing {
+  to { transform: translateX(-50%); }
+}
+@keyframes drop {
+  from { opacity: 0; transform: translateY(-70vh) rotate(var(--tilt, 0deg)); }
+  25% { opacity: 1; }
+  85% { transform: translateY(0) rotate(0); }
+  93% { transform: translateY(-3%); }
+}
+@keyframes step-on {
+  from { opacity: 0.4; }
+}

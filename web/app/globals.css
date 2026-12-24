@@ -1,19 +1,25 @@
 @import "tailwindcss";
+@import "./landing.css";
 
-/* The approved design tokens. See docs/design/UI_SPEC.md. */
+/* The design tokens. See docs/design/UI_SPEC.md. */
 @theme {
   --color-cream: #fbf6ec;
   --color-ink: #2a1e17;
   --color-saffron: #e8871e;
   --color-chilli: #b3261e;
   --color-leaf: #2e7d32;
+  --color-turmeric: #f9be3c;
+  --color-brinjal: #6b2a5b;
   --color-soft: #6b5a4e;
   --color-line: #e4d9c6;
   --color-edge: #cdbfa8;
   --color-paper: #fffdf8;
   --color-sand: #f3e4cc;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-anek), system-ui, sans-serif;
+  --font-display: var(--font-shrikhand), Georgia, serif;
+  /* Starts fast and settles, so things feel quick. "pop" goes a little too far, then comes back. */
+  --ease-quick: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-pop: cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 
 @layer base {
@@ -23,49 +29,74 @@
   body {
     background: var(--color-cream);
     color: var(--color-ink);
+    font-size: 17px;
     font-variant-numeric: lining-nums tabular-nums;
+    font-synthesis: none; /* Shrikhand has one weight. Never let the browser fake a bold. */
   }
   button {
     cursor: pointer;
   }
+  ::selection {
+    background: var(--color-turmeric);
+  }
   :focus-visible {
     outline: 3px solid var(--color-ink);
-    outline-offset: 2px;
+    outline-offset: 3px;
   }
 }
 
 @layer components {
+  /* Everything you can press is a sticker: ink outline, solid shadow. Pressing pushes it flat. */
+  .button-main,
+  .button-quiet,
+  .sticker {
+    border: 2px solid var(--color-ink);
+    border-radius: 12px;
+    box-shadow: 3px 3px 0 var(--color-ink);
+    transition:
+      transform 140ms var(--ease-quick),
+      box-shadow 140ms var(--ease-quick);
+  }
   .button-main {
-    min-height: 48px;
-    border-radius: 10px;
+    min-height: 50px;
     padding-inline: 20px;
     background: var(--color-saffron);
+    font-weight: 700;
+  }
+  .button-quiet {
+    min-height: 46px;
+    padding-inline: 16px;
+    background: var(--color-paper);
     font-weight: 600;
   }
-  .button-main:hover {
-    background: #f09a3a;
+  @media (hover: hover) and (pointer: fine) {
+    .button-main:hover:enabled,
+    a.button-main:hover,
+    .button-quiet:hover:enabled,
+    a.button-quiet:hover,
+    a.sticker:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 5px 5px 0 var(--color-ink);
+    }
   }
-  .button-main:active {
-    transform: translateY(1px);
+  .button-main:active:enabled,
+  a.button-main:active,
+  .button-quiet:active:enabled,
+  a.button-quiet:active,
+  a.sticker:active {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 var(--color-ink);
   }
-  .button-main:disabled {
+  .button-main:disabled,
+  .button-quiet:disabled {
     opacity: 0.55;
     cursor: default;
   }
-  .button-quiet {
-    min-height: 44px;
-    border: 1px solid var(--color-edge);
-    border-radius: 10px;
-    padding-inline: 16px;
-  }
-  .button-quiet:hover {
-    background: var(--color-sand);
-  }
   .field {
     width: 100%;
-    min-height: 48px;
-    border: 1px solid var(--color-edge);
-    border-radius: 10px;
+    min-height: 50px;
+    border: 2px solid var(--color-ink);
+    border-radius: 12px;
     padding-inline: 16px;
     background: var(--color-paper);
   }
@@ -80,6 +111,10 @@
       conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom /
         var(--tooth) 8px repeat-x;
   }
+  /* On the wrapper, because the mask above would cut a shadow off. */
+  .slip-shadow {
+    filter: drop-shadow(0 0 1px var(--color-ink)) drop-shadow(4px 5px 0 var(--color-ink));
+  }
 
   .stamp {
     border: 4px double var(--color-chilli);
@@ -88,16 +123,22 @@
     background: var(--color-paper);
     color: var(--color-chilli);
     font-family: var(--font-display);
-    font-size: 21px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
+    font-size: 23px;
     transform: rotate(-11deg);
   }
+  .cart-hop {
+    animation: hop 320ms var(--ease-pop);
+  }
   .stamp-lands {
-    animation: stamp 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
+    animation: stamp 0.32s var(--ease-quick);
   }
 }
 
+@keyframes hop {
+  from {
+    transform: translateY(-8px) rotate(-4deg);
+  }
+}
 @keyframes stamp {
   from {
     transform: rotate(-4deg) scale(1.9);
@@ -106,7 +147,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     animation: none !important;
     transition: none !important;
   }

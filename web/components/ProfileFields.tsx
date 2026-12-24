@@ -111,7 +111,7 @@ type ChoiceProps = {
 
 function Choice({ type, name, value, label, checked }: ChoiceProps) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-center rounded-full border border-edge px-4 first-letter:uppercase has-checked:border-ink has-checked:bg-ink has-checked:text-cream has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink">
+    <label className="flex min-h-11 cursor-pointer items-center rounded-full border-2 border-ink px-4 first-letter:uppercase has-checked:border-ink has-checked:bg-ink has-checked:text-cream has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink">
       <input type={type} name={name} value={value} defaultChecked={checked} className="sr-only" />
       <span className="first-letter:uppercase">{label}</span>
     </label>

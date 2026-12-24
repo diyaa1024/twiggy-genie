@@ -44,3 +44,15 @@ export function loadChat(): SavedChat | null {
   const saved = sessionStorage.getItem(KEY);
   return saved ? JSON.parse(saved) : null;
 }
+
+// A wish typed before signing up. It waits here until there is an account to send it from.
+const WISH_KEY = "genie-wish";
+export const saveWish = (wish: string) => sessionStorage.setItem(WISH_KEY, wish);
+export const readWish = () => sessionStorage.getItem(WISH_KEY);
+
+/** Reads the waiting wish and removes it, so it is sent only once. */
+export function takeWish(): string | null {
+  const wish = readWish();
+  sessionStorage.removeItem(WISH_KEY);
+  return wish;
+}

@@ -25,7 +25,7 @@ export default function ProfilePage() {
 
   return (
     <main className="mx-auto w-full max-w-xl px-4 pt-8 pb-16 sm:px-6">
-      <h1 className="mb-6 font-display text-4xl font-bold">Your profile</h1>
+      <h1 className="mb-6 font-display text-[2.6rem] leading-tight">Your profile</h1>
       <form onSubmit={submit} className="grid gap-6">
         <ProfileFields saved={profile} />
         <FormError message={error} />

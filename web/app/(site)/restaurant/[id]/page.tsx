@@ -39,17 +39,17 @@ export default function RestaurantPage() {
     <main className="mx-auto grid w-full max-w-7xl gap-10 px-4 pt-6 pb-28 sm:px-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:pb-16">
       <div>
         <Link href="/" className="inline-grid min-h-11 place-items-center underline underline-offset-4">All restaurants</Link>
-        <div className="mt-2 flex items-center gap-5 rounded-xl bg-sand p-5">
+        <div className="mt-2 flex items-center gap-5 rounded-2xl border-2 border-ink bg-turmeric p-5">
           <CuisinePicture cuisine={restaurant.cuisine} className="h-20 flex-none sm:h-28" />
           <div>
-            <h1 className="font-display text-3xl font-bold sm:text-4xl">{restaurant.name}</h1>
+            <h1 className="font-display text-3xl leading-tight sm:text-5xl">{restaurant.name}</h1>
             <p className="mt-1">{restaurant.cuisine}, {restaurant.rating.toFixed(1)} ★, open {restaurant.open_hours}</p>
             {!restaurant.accepting_orders && <p className="mt-1 text-chilli">{restaurant.closed_reason ?? "Not taking orders now"}</p>}
             {!restaurant.delivers_to_you && <p className="mt-1 text-chilli">Does not deliver to your city.</p>}
           </div>
         </div>
 
-        <h2 className="mt-8 font-display text-2xl font-bold">Menu</h2>
+        <h2 className="mt-8 text-2xl font-extrabold">Menu</h2>
         {safe.length === 0 && <p className="mt-3">Nothing here fits your profile.</p>}
         <ul className="mt-2 divide-y divide-line">{safe.map(row)}</ul>
         {blocked.length > 0 && (

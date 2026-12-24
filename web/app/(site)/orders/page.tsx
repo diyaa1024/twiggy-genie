@@ -32,7 +32,7 @@ export default function OrdersPage() {
   const past = orders?.filter((order) => !isActive(order)) ?? [];
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pt-8 pb-16 sm:px-8">
-      <h1 className="font-display text-4xl font-bold">Your orders</h1>
+      <h1 className="font-display text-[2.6rem] leading-tight">Your orders</h1>
       {!orders && <p className="mt-6">{error ?? "Finding your orders…"}</p>}
       {orders?.length === 0 && (
         <p className="mt-6">No orders yet. <Link href="/" className="underline underline-offset-4">See restaurants</Link></p>
@@ -44,7 +44,7 @@ export default function OrdersPage() {
       )}
       {past.length > 0 && (
         <>
-          <h2 className="mt-10 font-display text-2xl font-bold">Past orders</h2>
+          <h2 className="mt-10 text-2xl font-extrabold">Past orders</h2>
           <ul className="mt-2 divide-y divide-line">
             {past.map((order) => (
               <li key={order.order_id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4">

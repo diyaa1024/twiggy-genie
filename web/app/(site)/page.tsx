@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { CuisinePicture } from "@/components/CuisinePicture";
 import { Hero } from "@/components/Hero";
 import { RestaurantCard } from "@/components/RestaurantCard";
 import { foodRules, useSite } from "@/components/Site";
 import { getRestaurants } from "@/lib/api";
+import { takeWish } from "@/lib/chatLog";
 import type { Restaurant } from "@/lib/types";
 import { isActive } from "@/lib/useGenie";
 
@@ -35,10 +36,18 @@ export default function HomePage() {
     };
   }, [query]);
 
+  const { send } = genie;
   function ask(message: string) {
-    void genie.send(message);
+    void send(message);
     router.push("/chat");
   }
+
+  // Someone made a wish on the landing page and then signed up. Grant it now.
+  const askWaitingWish = useEffectEvent(() => {
+    const wish = takeWish();
+    if (wish) ask(wish);
+  });
+  useEffect(() => askWaitingWish(), []);
 
   function search(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -49,7 +58,7 @@ export default function HomePage() {
   return (
     <main>
       {order && (
-        <Link href="/cart" className="block bg-sand px-4 py-3 underline-offset-4 hover:underline sm:px-8">
+        <Link href="/cart" className="block border-b-2 border-ink bg-paper px-4 py-3 underline-offset-4 hover:underline sm:px-8">
           Your order from <strong>{order.restaurant_name}</strong> is on its way. Track it
         </Link>
       )}
@@ -58,7 +67,7 @@ export default function HomePage() {
       <section aria-labelledby="near" className="mx-auto max-w-7xl px-4 pt-10 pb-16 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div>
-            <h2 id="near" className="font-display text-3xl font-bold">Restaurants for you</h2>
+            <h2 id="near" className="font-display text-4xl">Restaurants for you</h2>
             <p className="mt-1 text-soft">
               Delivering to {profile.locality}, {profile.city}. {foodRules(profile)}.{" "}
               <Link href="/profile" className="text-ink underline underline-offset-4">Change</Link>
@@ -76,8 +85,8 @@ export default function HomePage() {
             const chosen = query === cuisine;
             return (
               <button key={cuisine} aria-pressed={chosen} onClick={() => setQuery(chosen ? "" : cuisine)}
-                className={`w-28 flex-none rounded-xl px-2 py-3 text-sm sm:w-32 ${chosen ? "bg-sand font-semibold" : "hover:bg-sand"}`}>
-                <CuisinePicture cuisine={cuisine} className="mx-auto mb-2 h-16" />
+                className={`group w-28 flex-none rounded-2xl border-2 px-2 py-3 font-semibold sm:w-36 ${chosen ? "border-ink bg-turmeric" : "border-transparent hover:bg-sand"}`}>
+                <CuisinePicture cuisine={cuisine} className="mx-auto mb-2 h-16 transition-transform duration-200 ease-pop group-hover:-rotate-6 group-hover:scale-110" />
                 {cuisine}
               </button>
             );
