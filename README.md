@@ -28,7 +28,7 @@ You need [uv](https://docs.astral.sh/uv/) and Postgres 16.
    uv run --env-file .env alembic upgrade head
    uv run python -m data.download_dataset
    uv run --env-file .env python -m data.seed
-   uv run --env-file .env uvicorn api.main:app --reload
+   uv run --env-file .env uvicorn api.main:app --timeout-keep-alive 75 --reload
    ```
 
    Then open http://127.0.0.1:8000/docs.

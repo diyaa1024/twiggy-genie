@@ -23,4 +23,4 @@ RUN python -m data.download_dataset
 # On every start: apply new migrations and reload the dataset (both safe to
 # repeat), then serve. --proxy-headers reads the real client address from
 # Railway's proxy, which the eval token rate limit needs.
-CMD ["sh", "-c", "alembic upgrade head && python -m data.seed && exec uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]
+CMD ["sh", "-c", "alembic upgrade head && python -m data.seed && exec uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-8000} --timeout-keep-alive 75 --proxy-headers --forwarded-allow-ips='*'"]

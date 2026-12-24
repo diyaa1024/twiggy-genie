@@ -55,8 +55,14 @@ function errorMessage(body: {
   return "Something went wrong. Please try again.";
 }
 
+/** Reads are tried twice, because a connection can drop at a bad moment. Only reads:
+ *  repeating a failed order could place it twice. */
 async function get<T>(path: string): Promise<T> {
-  return (await send(path)).json();
+  const response = await send(path).catch((problem: ApiError) => {
+    if (problem.status > 0 && problem.status < 500) throw problem; // the server really said no
+    return send(path);
+  });
+  return response.json();
 }
 
 export async function logIn(email: string, password: string): Promise<void> {
