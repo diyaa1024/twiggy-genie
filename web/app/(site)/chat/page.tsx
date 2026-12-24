@@ -19,7 +19,7 @@ export default function ChatPage() {
   const empty = items.length === 0 && !chatting;
   return (
     <main className="page grid h-[calc(100dvh-65px)] gap-5 pb-4 sm:h-[calc(100dvh-81px)] sm:pt-4 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[300px_minmax(0,1fr)_360px] 2xl:grid-cols-[340px_minmax(0,1fr)_400px]">
-      <Panel tint="bg-turmeric" className="hidden flex-col justify-between overflow-y-auto p-6 xl:flex">
+      <Panel tint="bg-pista" className="hidden flex-col justify-between overflow-y-auto p-6 xl:flex">
         <GeniePicture rubs={0} className="mx-auto w-[min(78%,30vh)]" />
         <KnownRules profile={profile} />
       </Panel>
