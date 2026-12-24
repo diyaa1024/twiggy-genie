@@ -45,14 +45,14 @@ How to work:
 class Brain:
     def __init__(self, models: list[BaseChatModel]) -> None:
         # The first model is used; the others only if it fails, such as on a rate limit.
-        self._models = models
+        self.models = models
 
     async def understand(self, messages: list[AnyMessage]) -> Wish:
-        first, *rest = [model.with_structured_output(Wish) for model in self._models]
+        first, *rest = [model.with_structured_output(Wish) for model in self.models]
         return await first.with_fallbacks(rest).ainvoke([SystemMessage(UNDERSTAND), *messages])
 
     async def act(self, messages: list[AnyMessage], tools: list[dict]) -> AsyncIterator[AIMessageChunk]:
-        first, *rest = [model.bind_tools(tools) for model in self._models]
+        first, *rest = [model.bind_tools(tools) for model in self.models]
         async for chunk in first.with_fallbacks(rest).astream([SystemMessage(ACT), *messages]):
             yield chunk
 
