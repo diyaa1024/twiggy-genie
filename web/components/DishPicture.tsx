@@ -144,12 +144,20 @@ const BY_NAME: [string, string][] = [
   ["butter chicken", "chicken"], ["chettinad", "chicken"], ["rogan", "chicken"], ["grilled chicken", "chicken"], ["kung pao", "chicken"],
 ];
 
-/** A picture for a dish, by its name. Anything without its own drawing gets its cuisine's. */
+// Dishes that look like one of the cuisine drawings. Their name is a better guide than the restaurant:
+// "Biryani Express 31" sells desserts.
+const LOOKS_LIKE: [string, string][] = [
+  ["dosa", "South Indian"], ["biryani", "Biryani"], ["noodles", "Chinese"], ["manchurian", "Chinese"], ["chilli paneer", "Chinese"],
+  ["paneer", "North Indian"], ["dal", "North Indian"], ["pav", "Street Food"], ["dabeli", "Street Food"], ["fish", "Seafood"], ["salad", "Healthy"], ["gulab", "Desserts"],
+];
+
+/** A picture for a dish, by its name. A name we don't know gets its cuisine's picture. */
 export function DishPicture({ name, cuisine = "", className }: { name: string; cuisine?: string; className?: string }) {
   const lower = name.toLowerCase();
   if (lower.includes("thali")) return <Thali className={className} />;
   if (lower.includes("khichdi")) return <KhichdiPicture className={className} />;
   const found = BY_NAME.find(([word]) => lower.includes(word));
-  if (!found) return <CuisinePicture cuisine={cuisine} className={className} />;
+  const similar = LOOKS_LIKE.find(([word]) => lower.includes(word));
+  if (!found) return <CuisinePicture cuisine={similar ? similar[1] : cuisine} className={className} />;
   return <svg className={className} viewBox="0 0 200 150" aria-hidden>{DRAWINGS[found[1]]}</svg>;
 }

@@ -65,10 +65,10 @@ export default function HomePage() {
       )}
       <Hero bar={<SiteBar />} onSend={ask} busy={genie.chatting} />
 
-      <section aria-labelledby="near" className="mx-auto max-w-7xl px-4 pt-10 pb-16 sm:px-8">
+      <section aria-labelledby="near" className="page pt-10 pb-16">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div>
-            <h2 id="near" className="font-display text-4xl leading-tight">Restaurants for you</h2>
+            <h2 id="near" className="scroll-mt-6 font-display text-4xl leading-tight">Restaurants for you</h2>
             <p className="mt-1 text-soft">
               Delivering to {profile.locality}, {profile.city}. {foodRules(profile)}.{" "}
               <Link href="/profile" className="text-ink underline underline-offset-4">Change</Link>
@@ -81,12 +81,12 @@ export default function HomePage() {
           </form>
         </div>
 
-        <div className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+        <div className="-mx-4 mt-6 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
           {cuisines.map((cuisine) => {
             const chosen = query === cuisine;
             return (
               <button key={cuisine} aria-pressed={chosen} onClick={() => setQuery(chosen ? "" : cuisine)}
-                className={`group w-28 flex-none rounded-2xl px-2 py-3 font-semibold transition-colors sm:w-36 ${chosen ? "bg-turmeric" : "hover:bg-sand"}`}>
+                className={`group w-28 flex-none rounded-3xl px-2 py-3 font-semibold transition-colors sm:w-36 sm:flex-1 sm:py-4 ${chosen ? "bg-turmeric" : "bg-sand hover:bg-turmeric/60"}`}>
                 <CuisinePicture cuisine={cuisine} className="mx-auto mb-2 h-16 transition-transform duration-200 ease-pop group-hover:-rotate-6 group-hover:scale-110" />
                 {cuisine}
               </button>
@@ -102,7 +102,7 @@ export default function HomePage() {
             <button className="min-h-11 underline underline-offset-4" onClick={() => setQuery("")}>Show every restaurant</button>
           </p>
         )}
-        <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-5">
           {found?.map((restaurant) => <RestaurantCard key={restaurant.id} restaurant={restaurant} />)}
         </ul>
       </section>

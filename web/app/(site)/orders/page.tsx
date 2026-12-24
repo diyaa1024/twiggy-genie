@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { DishPicture } from "@/components/DishPicture";
-import { Slip } from "@/components/Slip";
+import { HungryAgain } from "@/components/HungryAgain";
+import { OrderPanel } from "@/components/OrderPanel";
+import { Banner, Panel } from "@/components/Panel";
 import { getOrders } from "@/lib/api";
 import { day, rupees } from "@/lib/format";
 import type { Order } from "@/lib/types";
@@ -32,43 +34,54 @@ export default function OrdersPage() {
   const active = orders?.filter(isActive) ?? [];
   const past = orders?.filter((order) => !isActive(order)) ?? [];
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 pt-8 pb-16 sm:px-8">
-      <h1 className="font-display text-[2.6rem] leading-tight">Your orders</h1>
+    <main className="page flex flex-1 flex-col pt-4 pb-10">
+      {orders?.length !== 0 && (
+        <Banner title="Your orders" tint="bg-apricot" food={[["Prawn Curry"], ["Aloo Paratha"], ["Brownie"], ["Bhel Puri"]]}>
+          {active.length > 0 ? `${active.length} on the way, ${past.length} finished.` : `${past.length} finished.`}
+        </Banner>
+      )}
       {!orders && <p className="mt-6">{error ?? "Finding your orders…"}</p>}
       {orders?.length === 0 && (
-        <div className="mt-6 rounded-3xl bg-turmeric/60 px-5 py-10 text-center">
-          <div className="flex justify-center gap-2">
-            <DishPicture name="Pani Puri" className="w-28 sm:w-44" /><DishPicture name="Masala Dosa" cuisine="South Indian" className="w-28 sm:w-44" /><DishPicture name="Brownie" className="w-28 sm:w-44" />
+        <Panel tint="bg-apricot" className="grid flex-1 content-center [--rangoli-at:50%] justify-items-center px-5 py-12 text-center">
+          <h1 className="font-display text-[clamp(2.2rem,4vw,3.6rem)] leading-[1.02] text-balance">What will your first order be?</h1>
+          <div className="my-8 flex justify-center gap-2 sm:gap-6">
+            <DishPicture name="Pani Puri" className="w-[28%] sm:w-[clamp(11rem,20vw,22rem)]" /><DishPicture name="Masala Dosa" cuisine="South Indian" className="w-[28%] sm:w-[clamp(11rem,20vw,22rem)]" /><DishPicture name="Brownie" className="w-[28%] sm:w-[clamp(11rem,20vw,22rem)]" />
           </div>
-          <p className="mt-5 mb-5 text-xl font-semibold">No orders yet. What will be your first?</p>
-          <Link href="/" className="button-dark">See restaurants</Link>
-        </div>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link href="/#near" className="button-dark">See restaurants</Link>
+            <Link href="/chat" className="button-quiet grid place-items-center">Ask Genie</Link>
+          </div>
+        </Panel>
       )}
       {active.length > 0 && (
-        <div className="mt-6 grid items-start gap-6 md:grid-cols-2">
-          {active.map((order) => <Slip key={order.order_id} slip={{ kind: "order", order, justPlaced: false }} onCancelled={load} />)}
+        <div className="mt-6 grid gap-6">
+          {active.map((order) => <OrderPanel key={order.order_id} order={order} justPlaced={false} onCancelled={load} />)}
         </div>
       )}
       {past.length > 0 && (
         <>
           <h2 className="mt-10 text-2xl font-extrabold">Past orders</h2>
-          <ul className="mt-2 divide-y divide-line">
+          <ul className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] gap-4">
             {past.map((order) => (
-              <li key={order.order_id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4">
-                <div>
+              <li key={order.order_id} className="flex gap-4 rounded-3xl bg-paper p-4">
+                <span className="grid size-24 flex-none place-items-center rounded-2xl bg-sand">
+                  <DishPicture name={order.items[0].name} className={`w-[84%] ${order.status === "CANCELLED" ? "opacity-60 grayscale" : ""}`} />
+                </span>
+                <div className="flex min-w-0 flex-1 flex-col">
                   <h3 className="font-semibold">{order.restaurant_name}</h3>
                   <p>{order.items.map((item) => `${item.quantity} × ${item.name}`).join(", ")}</p>
                   <p className="text-sm text-soft">{day(order.placed_at)}, {order.status === "CANCELLED" ? "cancelled" : "delivered"}</p>
-                </div>
-                <div className="flex items-center gap-5">
-                  <span>{rupees(order.total)}</span>
+                  <div className="mt-auto flex items-center justify-between gap-3 pt-3">
+                  <strong className="text-xl">{rupees(order.total)}</strong>
                   <Link href={`/restaurant/${order.restaurant_id}`} className="button-quiet grid place-items-center">See menu</Link>
+                  </div>
                 </div>
               </li>
             ))}
           </ul>
         </>
       )}
+      {orders && orders.length > 0 && <HungryAgain />}
     </main>
   );
 }

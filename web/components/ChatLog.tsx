@@ -13,7 +13,7 @@ type Props = {
 export function ChatLog({ items, busy, children }: Props) {
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
+    if (items.length > 0) end.current?.scrollIntoView({ block: "end" });
   }, [items, busy]);
   const waiting = busy && items.at(-1)?.kind === "me";
 
@@ -24,7 +24,7 @@ export function ChatLog({ items, busy, children }: Props) {
         if (item.kind === "me")
           return <p key={index} className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-turmeric px-4 py-2.5 break-words">{item.text}</p>;
         return (
-          <p key={index} className={`max-w-[58ch] break-words whitespace-pre-line ${item.kind === "error" ? "text-chilli" : ""}`}>
+          <p key={index} className={`max-w-[58ch] self-start rounded-2xl rounded-bl-sm bg-paper px-4 py-2.5 break-words whitespace-pre-line ${item.kind === "error" ? "text-chilli" : ""}`}>
             {item.text.replaceAll("**", "")}
           </p>
         );

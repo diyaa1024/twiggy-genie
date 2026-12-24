@@ -46,7 +46,7 @@ export function ProfileFields({ saved }: { saved?: Profile }) {
 
   return (
     <>
-      <fieldset>
+      <div><fieldset>
         <legend className="mb-2 font-semibold">What do you eat?</legend>
         <div className="flex flex-wrap gap-2">
           {DIETS.map(([value, label]) => (
@@ -54,9 +54,9 @@ export function ProfileFields({ saved }: { saved?: Profile }) {
               checked={value === (saved?.diet ?? "veg")} />
           ))}
         </div>
-      </fieldset>
+      </fieldset></div>
 
-      <fieldset>
+      <div><fieldset>
         <legend className="mb-2 font-semibold">Any allergies?</legend>
         <div className="flex flex-wrap gap-2">
           {ALLERGENS.map((name) => (
@@ -70,7 +70,7 @@ export function ProfileFields({ saved }: { saved?: Profile }) {
           <input name="other_allergies" className="field mt-1" autoComplete="off"
             defaultValue={saved?.unverified_allergens.map(plain).join(", ")} placeholder="mushroom, fish" />
         </label>
-      </fieldset>
+      </fieldset></div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label>

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FormError } from "@/components/AuthPage";
+import { Banner } from "@/components/Panel";
 import { ProfileFields, readProfile } from "@/components/ProfileFields";
 import { useSite } from "@/lib/site";
 import { getProfile, saveProfile } from "@/lib/api";
@@ -24,16 +25,20 @@ export default function ProfilePage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-xl px-4 pt-8 pb-16 sm:px-6">
-      <h1 className="mb-6 font-display text-[2.6rem] leading-tight">Your profile</h1>
-      <form onSubmit={submit} className="grid gap-6">
-        <ProfileFields saved={profile} />
+    <main className="page pt-4 pb-12">
+      <Banner title="Your food rules" tint="bg-turmeric" food={[["Veg Thali"], ["Idli Sambar"], ["Butter Chicken"], ["Quinoa Salad", "Healthy"]]}>
+        Set them once. Genie checks every dish against them.
+      </Banner>
+      <form onSubmit={submit} className="mt-6 grid gap-6">
+        <div className="question-cards"><ProfileFields saved={profile} /></div>
         <FormError message={error} />
-        <button className="button-main justify-self-start">Save</button>
-        <p className="border-t border-line pt-5 text-soft">
-          Logged in as {profile.email}.{" "}
-          <button type="button" className="min-h-11 text-ink underline underline-offset-4" onClick={leave}>Log out</button>
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 rounded-[1.75rem] bg-sand px-6 py-4">
+          <p className="text-soft">
+            Logged in as {profile.email}.{" "}
+            <button type="button" className="min-h-11 text-ink underline underline-offset-4" onClick={leave}>Log out</button>
+          </p>
+          <button className="button-main">Save my rules</button>
+        </div>
       </form>
     </main>
   );

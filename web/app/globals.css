@@ -3,7 +3,7 @@
 
 /* The design tokens. See docs/design/UI_SPEC.md. */
 @theme {
-  --color-cream: #fbf6ec;
+  --color-cream: #faedd3;
   --color-ink: #2a1e17;
   --color-saffron: #e8871e;
   --color-chilli: #b3261e;
@@ -12,11 +12,11 @@
   --color-brinjal: #6b2a5b;
   --color-pista: #c3d98b;
   --color-apricot: #f6a96c;
-  --color-soft: #6b5a4e;
-  --color-line: #e4d9c6;
-  --color-edge: #cdbfa8;
-  --color-paper: #fffdf8;
-  --color-sand: #f3e4cc;
+  --color-soft: #655347;
+  --color-line: #e6d3b0;
+  --color-edge: #ccb68f;
+  --color-paper: #fffaf0;
+  --color-sand: #f2ddb8;
   --font-sans: var(--font-anek), system-ui, sans-serif;
   /* Starts fast and settles, so things feel quick. "pop" goes a little too far, then comes back. */
   --ease-quick: cubic-bezier(0.23, 1, 0.32, 1);
@@ -28,6 +28,21 @@
   font-weight: 800;
   font-stretch: 122%;
   letter-spacing: -0.03em;
+}
+
+/* Every inner page runs to the same side margins, on any screen. */
+@utility page {
+  width: 100%;
+  max-width: 2200px;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3.4vw, 4.5rem);
+}
+
+/* As many equal columns as fit. */
+@utility dish-grid {
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr));
 }
 
 @layer base {
@@ -129,6 +144,34 @@
   /* On the wrapper, because the mask above would cut a shadow off. */
   .slip-shadow {
     filter: drop-shadow(0 1px 1px rgb(42 30 23 / 0.16)) drop-shadow(0 10px 18px rgb(42 30 23 / 0.12));
+  }
+
+  /* The profile questions as coloured cards. On the sign-up page they stay a plain list. */
+  .question-cards {
+    display: grid;
+    gap: 1rem;
+  }
+  .question-cards > * {
+    border-radius: 1.75rem;
+    padding: 1.5rem;
+    background: var(--color-paper);
+  }
+  .question-cards > :nth-child(1) {
+    background: color-mix(in srgb, var(--color-pista) 55%, var(--color-paper));
+  }
+  .question-cards > :nth-child(2) {
+    background: color-mix(in srgb, var(--color-apricot) 40%, var(--color-paper));
+  }
+  .question-cards > :nth-child(3) {
+    background: color-mix(in srgb, var(--color-brinjal) 18%, var(--color-paper));
+  }
+  .question-cards > :nth-child(4) {
+    background: color-mix(in srgb, var(--color-turmeric) 45%, var(--color-paper));
+  }
+  @media (width >= 48rem) {
+    .question-cards {
+      grid-template-columns: 1fr 1fr;
+    }
   }
 
   .stamp {

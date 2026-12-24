@@ -21,7 +21,7 @@ export function useSite(): SiteData {
   return site;
 }
 
-const DIETS = { veg: "Veg", jain: "Jain", eggetarian: "Eggetarian", nonveg: "Any diet" };
+export const DIETS = { veg: "Veg", jain: "Jain", eggetarian: "Eggetarian", nonveg: "Any diet" };
 
 /** Such as "Veg, no peanut" */
 export function foodRules(profile: Profile): string {

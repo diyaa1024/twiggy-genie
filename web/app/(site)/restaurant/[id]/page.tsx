@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CuisinePicture } from "@/components/CuisinePicture";
 import { DishRow } from "@/components/DishRow";
+import { Panel } from "@/components/Panel";
 import { useSite } from "@/lib/site";
 import { Slip } from "@/components/Slip";
 import { getMenu } from "@/lib/api";
@@ -36,26 +37,26 @@ export default function RestaurantPage() {
   );
 
   return (
-    <main className="mx-auto grid w-full max-w-7xl gap-10 px-4 pt-6 pb-28 sm:px-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:pb-16">
+    <main className="page grid gap-8 pt-4 pb-28 lg:grid-cols-[minmax(0,1fr)_360px] lg:pb-16 2xl:grid-cols-[minmax(0,1fr)_400px]">
       <div>
         <Link href="/" className="inline-grid min-h-11 place-items-center underline underline-offset-4">All restaurants</Link>
-        <div className="mt-2 flex items-center gap-5 rounded-3xl bg-turmeric p-5 sm:p-7">
-          <CuisinePicture cuisine={restaurant.cuisine} className="h-20 flex-none sm:h-28" />
+        <Panel tint="bg-turmeric" className="mt-2 flex items-center gap-5 p-5 sm:gap-8 sm:p-8">
+          <CuisinePicture cuisine={restaurant.cuisine} className="h-20 flex-none sm:h-36" />
           <div>
             <h1 className="font-display text-3xl leading-tight sm:text-5xl">{restaurant.name}</h1>
             <p className="mt-1">{restaurant.cuisine}, {restaurant.rating.toFixed(1)} ★, open {restaurant.open_hours}</p>
             {!restaurant.accepting_orders && <p className="mt-1 text-chilli">{restaurant.closed_reason ?? "Not taking orders now"}</p>}
             {!restaurant.delivers_to_you && <p className="mt-1 text-chilli">Does not deliver to your city.</p>}
           </div>
-        </div>
+        </Panel>
 
         <h2 className="mt-8 text-2xl font-extrabold">Menu</h2>
         {safe.length === 0 && <p className="mt-3">Nothing here fits your profile.</p>}
-        <ul className="mt-2 divide-y divide-line">{safe.map(row)}</ul>
+        <ul className="dish-grid mt-3">{safe.map(row)}</ul>
         {blocked.length > 0 && (
           <details className="mt-8">
             <summary className="min-h-11 cursor-pointer font-semibold">{blocked.length} dishes that don’t fit your profile</summary>
-            <ul className="mt-2 divide-y divide-line">{blocked.map(row)}</ul>
+            <ul className="dish-grid mt-3">{blocked.map(row)}</ul>
           </details>
         )}
       </div>
