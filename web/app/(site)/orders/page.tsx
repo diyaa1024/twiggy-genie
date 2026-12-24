@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { DishPicture } from "@/components/DishPicture";
 import { Slip } from "@/components/Slip";
 import { getOrders } from "@/lib/api";
 import { day, rupees } from "@/lib/format";
@@ -35,7 +36,13 @@ export default function OrdersPage() {
       <h1 className="font-display text-[2.6rem] leading-tight">Your orders</h1>
       {!orders && <p className="mt-6">{error ?? "Finding your orders…"}</p>}
       {orders?.length === 0 && (
-        <p className="mt-6">No orders yet. <Link href="/" className="underline underline-offset-4">See restaurants</Link></p>
+        <div className="mt-6 rounded-3xl bg-turmeric/60 px-5 py-10 text-center">
+          <div className="flex justify-center gap-2">
+            <DishPicture name="Pani Puri" className="w-28 sm:w-44" /><DishPicture name="Masala Dosa" cuisine="South Indian" className="w-28 sm:w-44" /><DishPicture name="Brownie" className="w-28 sm:w-44" />
+          </div>
+          <p className="mt-5 mb-5 text-xl font-semibold">No orders yet. What will be your first?</p>
+          <Link href="/" className="button-dark">See restaurants</Link>
+        </div>
       )}
       {active.length > 0 && (
         <div className="mt-6 grid items-start gap-6 md:grid-cols-2">

@@ -10,16 +10,24 @@
   --color-leaf: #2e7d32;
   --color-turmeric: #f9be3c;
   --color-brinjal: #6b2a5b;
+  --color-pista: #c3d98b;
+  --color-apricot: #f6a96c;
   --color-soft: #6b5a4e;
   --color-line: #e4d9c6;
   --color-edge: #cdbfa8;
   --color-paper: #fffdf8;
   --color-sand: #f3e4cc;
   --font-sans: var(--font-anek), system-ui, sans-serif;
-  --font-display: var(--font-shrikhand), Georgia, serif;
   /* Starts fast and settles, so things feel quick. "pop" goes a little too far, then comes back. */
   --ease-quick: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-pop: cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* Headings: the same family as the text, set wide and heavy. */
+@utility font-display {
+  font-weight: 800;
+  font-stretch: 122%;
+  letter-spacing: -0.03em;
 }
 
 @layer base {
@@ -31,7 +39,6 @@
     color: var(--color-ink);
     font-size: 17px;
     font-variant-numeric: lining-nums tabular-nums;
-    font-synthesis: none; /* Shrikhand has one weight. Never let the browser fake a bold. */
   }
   button {
     cursor: pointer;
@@ -46,46 +53,54 @@
 }
 
 @layer components {
-  /* Everything you can press is a sticker: ink outline, solid shadow. Pressing pushes it flat. */
   .button-main,
-  .button-quiet,
-  .sticker {
-    border: 2px solid var(--color-ink);
-    border-radius: 12px;
-    box-shadow: 3px 3px 0 var(--color-ink);
+  .button-dark,
+  .button-quiet {
+    border-radius: 14px;
+    font-weight: 650;
     transition:
-      transform 140ms var(--ease-quick),
-      box-shadow 140ms var(--ease-quick);
+      transform 160ms var(--ease-quick),
+      background-color 160ms ease;
   }
   .button-main {
-    min-height: 50px;
-    padding-inline: 20px;
+    min-height: 52px;
+    padding-inline: 22px;
     background: var(--color-saffron);
-    font-weight: 700;
+  }
+  .button-dark {
+    display: inline-grid;
+    place-items: center;
+    min-height: 46px;
+    padding-inline: 20px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    white-space: nowrap;
   }
   .button-quiet {
     min-height: 46px;
+    border: 1px solid var(--color-edge);
     padding-inline: 16px;
     background: var(--color-paper);
-    font-weight: 600;
   }
   @media (hover: hover) and (pointer: fine) {
     .button-main:hover:enabled,
-    a.button-main:hover,
+    a.button-main:hover {
+      background: #f39a35;
+    }
+    .button-dark:hover {
+      background: #493529;
+    }
     .button-quiet:hover:enabled,
-    a.button-quiet:hover,
-    a.sticker:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 5px 5px 0 var(--color-ink);
+    a.button-quiet:hover {
+      background: var(--color-sand);
     }
   }
   .button-main:active:enabled,
-  a.button-main:active,
   .button-quiet:active:enabled,
-  a.button-quiet:active,
-  a.sticker:active {
-    transform: translate(3px, 3px);
-    box-shadow: 0 0 0 var(--color-ink);
+  a.button-main:active,
+  a.button-dark:active,
+  a.button-quiet:active {
+    transform: scale(0.97);
   }
   .button-main:disabled,
   .button-quiet:disabled {
@@ -94,10 +109,10 @@
   }
   .field {
     width: 100%;
-    min-height: 50px;
-    border: 2px solid var(--color-ink);
-    border-radius: 12px;
-    padding-inline: 16px;
+    min-height: 52px;
+    border: 1px solid var(--color-edge);
+    border-radius: 14px;
+    padding-inline: 18px;
     background: var(--color-paper);
   }
 
@@ -113,7 +128,7 @@
   }
   /* On the wrapper, because the mask above would cut a shadow off. */
   .slip-shadow {
-    filter: drop-shadow(0 0 1px var(--color-ink)) drop-shadow(4px 5px 0 var(--color-ink));
+    filter: drop-shadow(0 1px 1px rgb(42 30 23 / 0.16)) drop-shadow(0 10px 18px rgb(42 30 23 / 0.12));
   }
 
   .stamp {
@@ -122,8 +137,9 @@
     padding: 4px 12px;
     background: var(--color-paper);
     color: var(--color-chilli);
-    font-family: var(--font-display);
-    font-size: 23px;
+    font-size: 21px;
+    font-weight: 800;
+    font-stretch: 122%;
     transform: rotate(-11deg);
   }
   .cart-hop {

@@ -20,8 +20,3 @@ export function KhichdiPicture({ className }: Props) {
   );
 }
 
-export function LampPicture({ className }: Props) {
-  return (
-    <svg className={className} viewBox="0 0 200 150" aria-hidden><path d="M172 58C150 40 196 28 176 6" fill="none" stroke="#E8871E" strokeWidth="9" strokeLinecap="round"/><ellipse cx="96" cy="140" rx="58" ry="7" fill="#2a1e17" opacity=".18"/><path d="M46 74C10 62 6 114 58 108" fill="none" stroke="#B26A14" strokeWidth="10" strokeLinecap="round"/><path d="M40 78C56 66 122 64 138 78 152 78 158 66 176 62 172 92 146 118 112 122H82C56 118 40 100 40 78Z" fill="#D9921F"/><path d="M54 84C66 78 100 76 122 82" fill="none" stroke="#F6CE75" strokeWidth="7" strokeLinecap="round"/><path d="M62 72C68 50 114 50 120 72Z" fill="#B26A14"/><circle cx="91" cy="47" r="8" fill="#D9921F"/><path d="M82 120h30l10 18H72Z" fill="#B26A14"/><circle cx="92" cy="101" r="7" fill="#B3261E"/></svg>
-  );
-}

@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CuisinePicture } from "@/components/CuisinePicture";
 import { DishRow } from "@/components/DishRow";
-import { useSite } from "@/components/Site";
+import { useSite } from "@/lib/site";
 import { Slip } from "@/components/Slip";
 import { getMenu } from "@/lib/api";
 import { rupees } from "@/lib/format";
@@ -30,7 +30,7 @@ export default function RestaurantPage() {
   const safe = menu.dishes.filter((dish) => dish.allowed_for_you);
   const blocked = menu.dishes.filter((dish) => !dish.allowed_for_you);
   const row = (dish: Menu["dishes"][number]) => (
-    <DishRow key={dish.id} dish={dish} busy={genie.busy} orderable={orderable}
+    <DishRow key={dish.id} dish={dish} cuisine={restaurant.cuisine} busy={genie.busy} orderable={orderable}
       quantity={inCart.find((item) => item.dish_id === dish.id)?.quantity ?? 0}
       onChange={(quantity) => genie.changeQuantity(dish.id, dish.price, quantity)} />
   );
@@ -39,7 +39,7 @@ export default function RestaurantPage() {
     <main className="mx-auto grid w-full max-w-7xl gap-10 px-4 pt-6 pb-28 sm:px-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:pb-16">
       <div>
         <Link href="/" className="inline-grid min-h-11 place-items-center underline underline-offset-4">All restaurants</Link>
-        <div className="mt-2 flex items-center gap-5 rounded-2xl border-2 border-ink bg-turmeric p-5">
+        <div className="mt-2 flex items-center gap-5 rounded-3xl bg-turmeric p-5 sm:p-7">
           <CuisinePicture cuisine={restaurant.cuisine} className="h-20 flex-none sm:h-28" />
           <div>
             <h1 className="font-display text-3xl leading-tight sm:text-5xl">{restaurant.name}</h1>

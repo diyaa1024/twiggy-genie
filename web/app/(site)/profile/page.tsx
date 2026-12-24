@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FormError } from "@/components/AuthPage";
 import { ProfileFields, readProfile } from "@/components/ProfileFields";
-import { useSite } from "@/components/Site";
+import { useSite } from "@/lib/site";
 import { getProfile, saveProfile } from "@/lib/api";
 
 export default function ProfilePage() {

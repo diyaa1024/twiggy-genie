@@ -1,27 +1,34 @@
 import Link from "next/link";
 import { rupees } from "@/lib/format";
 import type { Restaurant } from "@/lib/types";
-import { CuisinePicture } from "./CuisinePicture";
+import { DishPicture } from "./DishPicture";
 
 // Written out in full, because Tailwind only finds class names it can read in the code.
 const COLOURS: Record<string, string> = {
-  "South Indian": "bg-turmeric",
-  "North Indian": "bg-leaf",
-  Biryani: "bg-chilli",
-  Chinese: "bg-turmeric",
-  "Street Food": "bg-brinjal",
-  Seafood: "bg-leaf",
-  Healthy: "bg-saffron",
-  Desserts: "bg-chilli",
+  "South Indian": "bg-turmeric/60",
+  "North Indian": "bg-apricot/60",
+  Biryani: "bg-pista/70",
+  Chinese: "bg-turmeric/60",
+  "Street Food": "bg-pista/70",
+  Seafood: "bg-brinjal/25",
+  Healthy: "bg-apricot/60",
+  Desserts: "bg-brinjal/25",
 };
+// The best dish in front, and another peeking in from the corner.
+const PLACES = ["h-36 group-hover:scale-105", "absolute -right-7 -bottom-6 h-24 group-hover:-translate-x-2 group-hover:-rotate-6"];
 
 export function RestaurantCard({ restaurant }: { restaurant: Restaurant }) {
   const open = restaurant.accepting_orders;
+  const kinds = restaurant.top_dishes.map((dish) => dish.name.split(" (")[0]); // "Rasmalai (Large)" -> "Rasmalai"
+  const pictures = [...new Set(kinds)].slice(0, 2);
   return (
     <li>
-      <Link href={`/restaurant/${restaurant.id}`} className="group flex h-full flex-col overflow-hidden rounded-2xl bg-paper sticker">
-        <span className={`grid place-items-center border-b-2 border-ink py-4 ${COLOURS[restaurant.cuisine] ?? "bg-sand"} ${open ? "" : "opacity-60 grayscale"}`}>
-          <CuisinePicture cuisine={restaurant.cuisine} className="h-28 transition-transform duration-300 ease-pop group-hover:-rotate-6 group-hover:scale-110" />
+      <Link href={`/restaurant/${restaurant.id}`} className="group flex h-full flex-col overflow-hidden rounded-2xl bg-paper border border-line transition-shadow hover:shadow-lg">
+        <span className={`relative grid h-44 place-items-center overflow-hidden ${COLOURS[restaurant.cuisine] ?? "bg-sand"} ${open ? "" : "opacity-60 grayscale"}`}>
+          {pictures.map((name, n) => (
+            <DishPicture key={name} name={name} cuisine={restaurant.cuisine}
+              className={`transition-transform duration-300 ease-quick ${PLACES[n]}`} />
+          ))}
         </span>
         <span className="flex flex-1 flex-col gap-1 p-4">
           <span className="flex items-baseline justify-between gap-3">

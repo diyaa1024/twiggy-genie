@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { Anek_Latin, Shrikhand } from "next/font/google";
+import { Anek_Latin } from "next/font/google";
 import "./globals.css";
 
-// Both are by Indian type designers. Shrikhand looks like hand-painted shop signs.
-const shrikhand = Shrikhand({ subsets: ["latin"], weight: "400", variable: "--font-shrikhand" });
+// One family from an Indian type studio. Its width can change too: headings and the logo use it wide.
 const anek = Anek_Latin({ subsets: ["latin"], axes: ["wdth"], variable: "--font-anek" });
 
 export const metadata: Metadata = {
@@ -13,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${shrikhand.variable} ${anek.variable}`}>
+    <html lang="en" className={anek.variable}>
       <body>{children}</body>
     </html>
   );

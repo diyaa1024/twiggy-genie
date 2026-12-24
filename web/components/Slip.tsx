@@ -6,7 +6,7 @@ import type { Item, Preview } from "@/lib/types";
 import type { SlipState } from "@/lib/useGenie";
 import { OrderTracker } from "./OrderTracker";
 import { QuantityButtons } from "./QuantityButtons";
-import { useSite } from "./Site";
+import { useSite } from "@/lib/site";
 import { VegMark } from "./VegMark";
 
 type Props = { slip: SlipState; onCancelled?: () => void };

@@ -1,7 +1,8 @@
 "use client";
 
 import { ChatLog } from "@/components/ChatLog";
-import { useSite } from "@/components/Site";
+import { EmptyChat } from "@/components/EmptyChat";
+import { useSite } from "@/lib/site";
 import { Slip } from "@/components/Slip";
 import { WishBox } from "@/components/WishBox";
 
@@ -9,13 +10,14 @@ export default function ChatPage() {
   const { genie } = useSite();
   const { items, slip, chatting } = genie;
   return (
-    <main className={`grid h-[calc(100dvh-4rem)] ${slip ? "lg:grid-cols-[minmax(0,1fr)_400px]" : ""}`}>
+    <main className={`grid h-[calc(100dvh-65px)] sm:h-[calc(100dvh-81px)] ${slip ? "lg:grid-cols-[minmax(0,1fr)_400px]" : ""}`}>
       <div className="flex min-h-0 flex-col">
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-8">
           <div className="mx-auto max-w-2xl">
+            {items.length === 0 && !chatting && <EmptyChat onSend={genie.send} busy={chatting} />}
             <ChatLog items={items} busy={chatting}>
               {/* On a phone the slip is part of the chat. */}
-              {slip && <div className="lg:hidden"><Slip slip={slip} /></div>}
+              {slip && <div className="mt-4 lg:hidden"><Slip slip={slip} /></div>}
             </ChatLog>
           </div>
         </div>
@@ -28,7 +30,7 @@ export default function ChatPage() {
           )}
         </div>
       </div>
-      {slip && <aside className="hidden overflow-x-hidden overflow-y-auto pt-5 pr-8 pb-6 lg:block"><Slip slip={slip} /></aside>}
+      {slip && <aside className="hidden overflow-x-hidden overflow-y-auto px-6 pt-5 pb-6 lg:block"><Slip slip={slip} /></aside>}
     </main>
   );
 }

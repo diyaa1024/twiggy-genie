@@ -3,21 +3,42 @@
    or the visitor has asked for less motion, the finished picture is simply there. */
 
 @layer components {
-  /* --- Logo: cut-out letters that hop when you point at them --- */
+  /* --- Logo: the letters squeeze and stretch in a wave, and the leaf sways --- */
   .logo-letter {
     display: inline-block;
-    color: var(--color-paper);
-    margin-right: 0.07em;
-    -webkit-text-stroke: 0.17em var(--color-ink);
-    paint-order: stroke fill; /* the outline goes behind the letter, not over it */
-    text-shadow: 0.06em 0.08em 0 var(--color-ink);
-    transition: transform 260ms var(--ease-pop);
-    transition-delay: calc(var(--n) * 25ms);
+    font-weight: 800;
+    font-stretch: 125%;
+    letter-spacing: -0.045em;
+    animation: stretch 900ms var(--ease-quick) calc(var(--n) * 60ms + 200ms) backwards;
+  }
+  .logo-leaf {
+    will-change: transform;
+    transform-origin: 8% 96%;
+    animation: leaf 3.6s ease-in-out infinite;
   }
   @media (hover: hover) and (pointer: fine) {
     .logo:hover .logo-letter {
-      transform: translateY(-14%) rotate(calc((var(--n) - 2.5) * 3deg));
+      animation: stretch-again 800ms ease-in-out calc(var(--n) * 50ms);
     }
+  }
+
+  /* --- Links in the top bar: the line draws itself from the left --- */
+  .bar-link > span {
+    background: linear-gradient(currentColor 0 0) 0 100% / 0 2px no-repeat;
+    padding-bottom: 2px;
+    transition: background-size 220ms var(--ease-quick);
+  }
+  .bar-link[aria-current] > span {
+    background-size: 100% 2px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .bar-link:hover > span {
+      background-size: 100% 2px;
+    }
+  }
+  .menu-drop {
+    transform-origin: top left;
+    animation: menu-in 200ms var(--ease-quick);
   }
 
   /* --- Opening curtain, once per visit --- */
@@ -27,42 +48,50 @@
     z-index: 50;
     display: grid;
     place-items: center;
-    background: var(--color-chilli);
+    background: var(--color-turmeric);
     pointer-events: none;
     visibility: hidden;
     animation: curtain 1.5s var(--ease-quick);
   }
-  .curtain .logo-letter {
-    animation: letter-in 420ms var(--ease-pop) backwards;
-    animation-delay: calc(var(--n) * 60ms + 80ms);
-  }
 
-  /* --- Hero --- */
-  .hero {
-    transition: background-color 450ms ease, color 450ms ease;
+  /* --- Hero: a table laid with food --- */
+  .hero,
+  .hero-frame {
+    transition: background-color 500ms ease;
   }
-  .hero-disc {
-    transition: background-color 450ms ease;
-    animation: disc-in 500ms var(--ease-quick) backwards;
+  /* A row of small printed marks on the frame, like the border of a tablecloth. */
+  .hero-frame {
+    background-image: radial-gradient(circle, rgb(255 253 248 / 0.4) 1.6px, transparent 2px);
+    background-size: 16px 16px;
+    background-position: 0 0;
   }
-  /* The food slides in from the side you are heading to. */
+  .rangoli {
+    will-change: transform;
+    translate: -50% -50%;
+    animation: turn 160s linear infinite;
+  }
+  /* Fainter in the middle, where the words are. */
+  .rangoli > svg {
+    mask: radial-gradient(circle, rgb(0 0 0 / 0.3) 32%, #000 58%);
+  }
+  .spice {
+    will-change: transform;
+    transform: rotate(var(--turn));
+    animation: float calc(7s + var(--n) * 0.9s) ease-in-out calc(var(--n) * -1.7s) infinite;
+  }
+  /* The dishes slide in from the edge of the table they sit at. */
   .hero-food {
-    animation: food-in 620ms var(--ease-quick) backwards;
-    animation-delay: calc(var(--n) * 70ms);
+    will-change: transform;
+    animation: food-in 700ms var(--ease-quick) backwards;
+    animation-delay: calc(var(--n) * 60ms);
     /* Drifts a little with the pointer. Hero.tsx sets --mx and --my, from -1 to 1. */
     translate: calc(var(--mx, 0) * var(--drift)) calc(var(--my, 0) * var(--drift));
-    transition: translate 500ms var(--ease-quick);
-  }
-  .hero-food svg {
-    filter: drop-shadow(5px 6px 0 var(--color-ink));
+    transition: translate 600ms var(--ease-quick);
   }
   .hero-word {
     display: inline-block;
     animation: word-in 420ms var(--ease-quick) backwards;
     animation-delay: calc(var(--n) * 45ms + 120ms);
-  }
-  .hero-burst {
-    animation: burst-in 420ms var(--ease-pop) 260ms backwards;
   }
   .hero-progress {
     transform-origin: left;
@@ -72,8 +101,21 @@
   .hero:focus-within .hero-progress {
     animation-play-state: paused;
   }
-  .spark {
-    animation: twinkle 2.6s ease-in-out calc(var(--n) * -0.7s) infinite;
+
+  /* --- Dishes that break a rule step back --- */
+  .rule-dish {
+    transition: opacity 260ms ease, transform 260ms var(--ease-quick), filter 260ms ease;
+  }
+  .rule-dish.is-out {
+    transform: scale(0.95);
+  }
+  .rule-dish > svg {
+    transition: opacity 260ms ease, transform 400ms var(--ease-quick), filter 260ms ease;
+  }
+  .rule-dish.is-out > svg {
+    opacity: 0.4;
+    filter: grayscale(1);
+    transform: translateY(6px) rotate(-6deg);
   }
 
   /* --- The lamp --- */
@@ -84,6 +126,7 @@
     transform: scale(0.96) rotate(-3deg);
   }
   .genie-body {
+    will-change: transform;
     transform-origin: 45% 100%;
     animation: genie-sway 4s ease-in-out infinite;
   }
@@ -94,10 +137,26 @@
 
   /* --- Cuisines passing by --- */
   .passing {
-    animation: passing 40s linear infinite;
+    animation: passing 60s linear infinite;
+  }
+  .passing-back {
+    animation-direction: reverse;
+  }
+  /* A shop awning: stripes, cut into scallops along the bottom. */
+  .awning {
+    --stripe: clamp(34px, 5vw, 64px);
+    height: calc(var(--stripe) * 1.25);
+    background: repeating-linear-gradient(90deg, var(--color-chilli) 0 var(--stripe), var(--color-paper) 0 calc(var(--stripe) * 2));
+    mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--stripe) / 2) no-repeat,
+      radial-gradient(circle at 50% 0, #000 calc(50% - 0.5px), #0000 50%) bottom left / var(--stripe) calc(var(--stripe) / 2) repeat-x;
   }
   .passing-row:hover .passing {
     animation-play-state: paused;
+  }
+
+  .tiffin-pin {
+    position: relative;
   }
 
   /* --- The tiffin that packs itself as you scroll --- */
@@ -109,8 +168,8 @@
       }
       .tiffin-pin {
         position: sticky;
-        top: 4rem;
-        height: calc(100dvh - 4rem);
+        top: 0;
+        height: 100dvh;
       }
       /* --at is when this part arrives, as a share of the scroll through the scene. */
       .tiffin-drop,
@@ -134,26 +193,32 @@
   0%, 70% { visibility: visible; transform: none; }
   100% { visibility: visible; transform: translateY(-100%); }
 }
-@keyframes letter-in {
-  from { opacity: 0; transform: translateY(60%) scale(0.7) rotate(-14deg); }
+@keyframes stretch {
+  from { opacity: 0; font-stretch: 75%; transform: translateY(24%); }
 }
-@keyframes disc-in {
-  from { opacity: 0; transform: rotate(12deg) scale(0.9); }
+@keyframes stretch-again {
+  45% { font-stretch: 78%; }
+}
+@keyframes leaf {
+  50% { transform: rotate(-14deg); }
+}
+@keyframes menu-in {
+  from { opacity: 0; transform: scale(0.96); }
+}
+@keyframes turn {
+  to { transform: rotate(360deg); }
+}
+@keyframes float {
+  50% { transform: translateY(-14px) rotate(calc(var(--turn) + 16deg)); }
 }
 @keyframes food-in {
-  from { opacity: 0; transform: translateX(calc(var(--from) * 70%)) rotate(calc(var(--from) * 24deg)); }
+  from { opacity: 0; transform: translateX(calc(var(--from) * 80%)) rotate(calc(var(--from) * 18deg)); }
 }
 @keyframes word-in {
-  from { opacity: 0; transform: translateY(45%) rotate(3deg); }
-}
-@keyframes burst-in {
-  from { opacity: 0; transform: scale(0.75) rotate(-16deg); }
+  from { opacity: 0; transform: translateY(40%); }
 }
 @keyframes fill {
   from { transform: scaleX(0); }
-}
-@keyframes twinkle {
-  50% { transform: scale(0.6) rotate(45deg); }
 }
 @keyframes genie-sway {
   50% { transform: rotate(3deg) translateY(-2%); }

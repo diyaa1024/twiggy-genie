@@ -1,19 +1,23 @@
 import { plain, rupees } from "@/lib/format";
 import type { Dish } from "@/lib/types";
+import { DishPicture } from "./DishPicture";
 import { QuantityButtons } from "./QuantityButtons";
 import { VegMark } from "./VegMark";
 
 const SPICE = ["Not spicy", "Mild", "Mild", "Medium", "Spicy", "Very spicy"];
 
-type Props = { dish: Dish; quantity: number; busy: boolean; orderable: boolean; onChange: (quantity: number) => void };
+type Props = { dish: Dish; cuisine: string; quantity: number; busy: boolean; orderable: boolean; onChange: (quantity: number) => void };
 
-export function DishRow({ dish, quantity, busy, orderable, onChange }: Props) {
+export function DishRow({ dish, cuisine, quantity, busy, orderable, onChange }: Props) {
   const allergens = dish.allergens
     ? dish.allergens.length ? `Contains ${dish.allergens.map(plain).join(", ")}` : "No listed allergens"
     : "Allergens not known";
   return (
     <li className="flex items-center justify-between gap-4 py-4">
       <div className="flex gap-3">
+        <span className="grid size-16 flex-none place-items-center self-center rounded-2xl bg-sand sm:mr-1 sm:size-24">
+          <DishPicture name={dish.name} cuisine={cuisine} className={`w-[84%] ${dish.allowed_for_you ? "" : "opacity-50 grayscale"}`} />
+        </span>
         <VegMark type={dish.veg_type} />
         <div>
           <h3 className="font-semibold">{dish.name}</h3>
