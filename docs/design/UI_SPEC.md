@@ -16,6 +16,9 @@ The screens are a mock-up with sample data. They do not call the API.
 - The reference recordings gave the framed table, the centred bar and the scroll idea. The drawings,
   type, colours and words are our own.
 
+- **Inner pages:** the same side margins everywhere, a coloured panel with a rangoli at the top, and
+  something useful in every column. Warm cream behind, off-white for things you act on.
+
 ## Pages
 
 Added after the first trial, because one chat screen was too empty to order from.
@@ -54,7 +57,7 @@ On a phone the slip sits in the chat, under Genie's reply. With no food chosen t
 
 | Name | Value | Used for |
 |---|---|---|
-| Cream | `#FBF6EC` | Every background |
+| Cream | `#FAEDD3` | Every background |
 | Ink | `#2A1E17` | Text and icons, and text on saffron |
 | Saffron | `#E8871E` | The one main button |
 | Chilli | `#B3261E` | Refusals and the stamp |

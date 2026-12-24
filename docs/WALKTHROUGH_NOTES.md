@@ -357,6 +357,15 @@ Entries marked "planned" are designed but not built yet.
 - Every moving drawing sits in a box, and the box moves. Measured in Chrome: 60 frames a second at
   laptop and phone sizes.
 
+### Inner pages fill the screen
+- One `page` class gives every page the same side margins, and grids fit as many columns as they can.
+- **Empty space now does a job:** "Genie already knows" shows the rules in force beside the chat, the
+  cart offers more dishes from the same kitchen, and orders end with restaurants to go to next.
+- "More from this kitchen" shows only dishes that fit the person's rules. The server still checks each
+  one when it is added.
+- **Bug found:** an ordered dosa showed a khichdi picture, because an order doesn't say its cuisine.
+  Now the dish's name is tried first, and the cuisine is only the last resort.
+
 ### Bug found: a request failed now and then
 - uvicorn closes a connection after 5 idle seconds. The Next.js server sometimes reused one at that
   same moment, and the page said "Something went wrong".
