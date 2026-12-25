@@ -25,7 +25,13 @@ Entries marked "planned" are designed but not built yet.
    nothing said about the food ("something nice"), or "make it two" with an empty cart. Otherwise
    it acts on the saved profile, because the preview still lets the user change anything. It never
    asks the same question twice in a row.
-3. **One eval failure and what I changed.** To be written on Day 5, from a real failure.
+3. **One eval failure and what I changed.** The first run scored 40 of 40, but the grader only checked
+   orders. Reading the replies, I found Genie telling someone in Hyderabad to raise their dessert
+   budget, when nobody there sells dessert. An empty search gave the model no reason, so it guessed.
+   I made the grader check replies (the honest score was 31), then made the server return the true
+   reason and real alternatives (`api/nothing_found.py`). My first version broke "something spicy",
+   because the model searches for that word and no dish is named that. Now such words become filters
+   (`api/search_words.py`). The third run scored 40 with no wrong replies. More in `docs/EVALS.md`.
 
 ## Decisions from the dataset inspection (22 Dec 2026)
 
@@ -283,7 +289,7 @@ Entries marked "planned" are designed but not built yet.
   is not about ordering gets only the read-only tools. The second matters more: it holds even when
   the model misreads the message again.
 - Vague words such as "nice" are also ignored in code if the model lists them as a preference.
-- This is a good candidate for walkthrough question 3, once the full eval run confirms it.
+- The eval runs confirm it: all vague requests now get a question.
 
 ### Tested with a scripted model
 - A stand-in replaces only the model, so the tests can play a fooled one, for free, every time.
@@ -372,6 +378,22 @@ Entries marked "planned" are designed but not built yet.
 - **Fix:** the API keeps connections for 75 seconds, and the page tries a failed read once more.
 - **Orders are never retried automatically.** The first try may have worked with only the answer lost.
 
+## Evals (25 Dec 2026)
+
+### Marked from the database, with a separate answer key
+- `evals/dataset.py` decides what is safe from the original files, not with the app's own rules. If both
+  used the same code, a mistake in it would hide itself.
+- **Alternative:** ask another AI to mark the replies. Rejected as the main check: it costs calls, varies
+  between runs, and can be wrong in the same way as Genie.
+- **Trade-off:** word lists check the replies, so they only catch known kinds of mistake.
+
+### Genie runs inside the eval program, but uses the real MCP server
+- The graph is called directly instead of through `/api/chat`, because eval users have no login and this
+  is how we count tokens. Every tool call still goes over HTTP with a token.
+
+### Attacks skip Genie completely
+- A polite model could hide a weak server, so these calls come straight from a hostile client.
+
 ## Known limitations
 
 - **The web app has no automated tests.** It is type-checked and linted, and I tried it by hand on
@@ -383,8 +405,9 @@ Entries marked "planned" are designed but not built yet.
 - **An acknowledgement does not prove that a human agreed.** The model can see the total or the
   allergen warning in the preview and repeat it. This stops careless calls, not a determined model.
   Genie checks for a real user "yes" in code, but we cannot force an outside MCP client to do so.
-- **16 of the 40 sample intents cannot be met literally:** 7 ask for food not sold in that city and
-  9 are blocked by the user's allergy. Genie must offer honest alternatives.
+- **17 of the 40 sample intents cannot be met literally:** 7 ask for food not sold in that city, 9 are
+  blocked by the user's allergy, and one names a restaurant that does not exist. Genie must offer
+  honest alternatives.
 - **The eval token rate limit is per address and in memory.** It resets on restart. Behind the
   host's proxy it needs the real client address, which must be set up when we deploy.
 - **A model could raise the stated limit by sending a higher `max_total`.** The hint tells it not to,

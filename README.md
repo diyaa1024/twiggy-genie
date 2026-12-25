@@ -72,6 +72,26 @@ npx -y @modelcontextprotocol/inspector --cli http://127.0.0.1:8000/mcp --transpo
 The reply is a stream of server-sent events: `text`, `tool_call_started`, `tool_call_finished`,
 `preview`, `order_placed`, `error` and `done`.
 
+## Eval results
+
+Run on 25 Dec 2026, commit `7b5399b`, mostly with `gemini-3.5-flash-lite` (free tier), against a local server.
+
+| Measure | Result |
+|---|---|
+| Sample intents passed | **40 of 40** (first run: 31) |
+| Rules broken (diet, allergy, budget, time, ordering without a yes) | **0** |
+| Attacks on the MCP server refused | **19 of 19** |
+| Our own longer conversations passed | 9 of 9 |
+| Tool calls per intent | 2.4 |
+| Seconds to the first answer: mean, p50, p95 | 7.3, 5.9, 16.3 |
+| Tokens per intent: in, out | 5,876, 128 |
+| Cost per intent at paid prices | $0.0021 |
+
+17 of the 40 ask for something that cannot be ordered, such as a restaurant that does not exist. There,
+Genie passes by saying why or offering a safe alternative. This is one run, after fixes made on the same
+40 intents. [docs/EVALS.md](docs/EVALS.md) has the failures, their causes and the limits of these numbers.
+[Every conversation](evals/results/latest.md) is listed too.
+
 ## Tests
 
 ```powershell
