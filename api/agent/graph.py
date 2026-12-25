@@ -25,7 +25,7 @@ from langgraph.runtime import Runtime
 from langgraph.types import Command
 
 from api.agent.brain import Brain
-from api.agent.clarify import Wish, needs_clarification, says_what
+from api.agent.clarify import OFFER, Wish, needs_clarification, says_what
 from api.agent.confirm import is_plain_no, is_yes, read_answer
 from api.agent.mcp_client import ToolResult, TwiggyTools
 from api.agent.stated_limits import apply_stated_limits, broken_limit, dishes_in
@@ -43,7 +43,7 @@ MESSAGES_REMEMBERED = 40
 class State(TypedDict, total=False):
     messages: Annotated[list[AnyMessage], add_messages]
     wish: dict
-    last_asked: str | None  # the question Genie asked last turn, if any
+    last_asked: str | None  # the question Genie asked last turn, or OFFER, if any
     pending: dict | None  # what a "yes" would do right now
     avoid: list[str]  # allergies stated in this chat; kept until the chat ends
     veg_only: bool  # "veg" said for the current order
@@ -132,7 +132,8 @@ async def act(state: State, runtime: Runtime[Tools]) -> dict:
             break
         new.append(message_chunk_to_message(reply))
         if not reply.tool_calls:
-            return {"messages": new, "seen": seen}
+            offered = OFFER if allowed is MODEL_TOOLS else None  # not after plain small talk
+            return {"messages": new, "seen": seen, "last_asked": offered}
 
         preview = None
         for call in reply.tool_calls:

@@ -16,6 +16,7 @@ PRICES = {
 # The free tier allows 15 calls a minute. One turn takes up to about 6, so start a turn only
 # when at most 8 were made in the last minute.
 CALLS_BEFORE_WAITING = 8
+MODEL_HOST = "generativelanguage.googleapis.com"
 
 
 class Meter(BaseCallbackHandler):
@@ -50,6 +51,16 @@ class Meter(BaseCallbackHandler):
             "output_tokens": self.output_tokens,
             "cost_usd": self.cost_usd,
         }
+
+    async def wait_for_internet(self) -> None:
+        """Our second run marked four intents as failed because this computer went offline."""
+        while True:
+            try:
+                await asyncio.get_running_loop().getaddrinfo(MODEL_HOST, 443)
+                return
+            except OSError:
+                print("Offline: waiting for the connection to come back.", flush=True)
+                await asyncio.sleep(10)
 
     async def wait_for_quota(self) -> None:
         while True:

@@ -129,6 +129,22 @@ def test_vague_wish_gets_one_question_then_action(base_url, brain):
     assert text(chat.say("anything")) == "How about a Masala Dosa?"
 
 
+def test_you_choose_after_an_offer_is_an_answer(base_url, brain):
+    chat = Chat(base_url)
+    brain.wishes += [DOSA, Wish(kind="order")]
+    brain.steps += ["I have Masala Dosa or Lemon Rice.", "Masala Dosa it is."]
+    chat.say("dosa please")
+    assert text(chat.say("you choose for me")) == "Masala Dosa it is."
+
+
+def test_small_talk_is_not_an_offer(base_url, brain):
+    chat = Chat(base_url)
+    brain.wishes += [Wish(kind="other"), Wish(kind="order")]
+    brain.steps.append("Hello!")
+    chat.say("hi")
+    assert "mood" in text(chat.say("something nice"))
+
+
 def test_genie_is_told_which_language_to_use(base_url, brain):
     chat = Chat(base_url)
     brain.wishes += [Wish(kind="order", language="Hinglish"), DOSA]

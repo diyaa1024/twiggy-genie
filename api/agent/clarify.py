@@ -57,6 +57,9 @@ QUESTIONS = {
 }
 
 
+OFFER = "offer"  # stands in for a question when Genie's last message offered dishes
+
+
 def needs_clarification(wish: Wish, cart_is_empty: bool, last_asked: str | None) -> Question | None:
     """The one question to ask now, or None to act."""
     slot = None
@@ -65,7 +68,8 @@ def needs_clarification(wish: Wish, cart_is_empty: bool, last_asked: str | None)
     elif wish.kind in ("edit_cart", "checkout") and cart_is_empty and not says_what(wish):
         slot = "which_dish"
     # Never the same question twice in a row: if the answer was still vague, do our best.
-    if slot is None or slot == last_asked:
+    # And after Genie has offered dishes, "you choose" is an answer, not a vague request.
+    if slot is None or last_asked in (slot, OFFER):
         return None
     return Question(slot=slot, text=QUESTIONS[slot][wish.language])
 

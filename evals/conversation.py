@@ -57,7 +57,9 @@ async def converse(brain: Brain, meter: Meter, case: Case) -> Run:
     user_id = user_id_for(token)
     thread_id, turns, message = str(uuid.uuid4()), [], case.text
     while message and len(turns) < MAX_TURNS:
-        await meter.wait_for_quota()  # outside the clock: it is our free plan's limit, not Genie's speed
+        # Outside the clock: these are limits of our free plan and connection, not Genie's speed.
+        await meter.wait_for_quota()
+        await meter.wait_for_internet()
         turn = Turn(message)
         started = time.perf_counter()
         async for event in run_turn(brain, token, thread_id, message):
