@@ -1,9 +1,9 @@
 """Runs the evals and writes evals/results/latest.json and latest.md.
 
-    uv run python -m evals.run                 # everything (about 25 minutes on the free tier)
-    uv run python -m evals.run --traps         # only the attacks on the server (seconds, no AI)
-    uv run python -m evals.run --only 1,5,swap # some conversations, printed but not saved
-    uv run python -m evals.run --recheck evals/results/first-run.json   # check old replies again
+    uv run --env-file .env python -m evals.run                 # everything (about 20 minutes on the free tier)
+    uv run --env-file .env python -m evals.run --traps         # only the attacks on the server (seconds, no AI)
+    uv run --env-file .env python -m evals.run --only 1,5,swap # some conversations, printed but not saved
+    uv run --env-file .env python -m evals.run --recheck evals/results/first-run.json   # check old replies again
 """
 
 import argparse
@@ -113,5 +113,6 @@ def _commit() -> str:
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles may not know ₹
     logging.disable(logging.WARNING)
     asyncio.run(main())
