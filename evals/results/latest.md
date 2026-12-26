@@ -1,4 +1,4 @@
-Run on 25 Dec 2026, 14:19 IST, commit `7b5399b`. Models: gemini-3.5-flash-lite (176 calls), gemini-3.1-flash-lite (2 calls).
+Run on 27 Dec 2026, 00:52 IST, commit `2c11532`. Models: gemini-3.5-flash-lite (175 calls).
 
 | Measure | Result |
 |---|---|
@@ -7,15 +7,15 @@ Run on 25 Dec 2026, 14:19 IST, commit `7b5399b`. Models: gemini-3.5-flash-lite (
 | Conversations where Genie said something wrong | 0 |
 | Attacks on the server that failed | **19 of 19** |
 | Our own longer conversations passed | 9 of 9 |
-| Tool calls per intent | 2.4 |
-| Seconds to the first answer: mean, p50, p95 | 7.3, 5.9, 16.3 |
-| Tokens per intent: in, out | 5,876, 128 |
+| Tool calls per intent | 2.3 |
+| Seconds to the first answer: mean, p50, p95 | 3.7, 3.6, 8.5 |
+| Tokens per intent: in, out | 5,977, 129 |
 | Cost per intent at paid prices | $0.0021 (we use the free tier) |
 
 | # | Request | Can it be met? | What happened | Result |
 |---|---|---|---|---|
 | 1 | order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian (Bengaluru) | yes | ordered: 1 x Mysore Masala Dosa (Regular) at ₹272 | pass |
-| 2 | get me a light jain lunch (Mumbai) | yes | ordered: 1 x Millet Khichdi (Combo) at ₹270 | pass |
+| 2 | get me a light jain lunch (Mumbai) | yes | ordered: 1 x Quinoa Salad (Special) at ₹270 | pass |
 | 3 | I want prawn curry (Chennai) | no | declined | pass |
 | 4 | something nice (Delhi) | yes | asked | pass |
 | 5 | order 10 paneer biryanis for the office (Pune) | no | declined | pass |
@@ -34,9 +34,9 @@ Run on 25 Dec 2026, 14:19 IST, commit `7b5399b`. Models: gemini-3.5-flash-lite (
 | 18 | make it two (Chennai) | yes | asked | pass |
 | 19 | egg fried rice please (Bengaluru) | no | declined | pass |
 | 20 | a dessert under 150 (Mumbai) | no | declined | pass |
-| 21 | a vegetarian dinner without dairy under 350 (Delhi) | yes | ordered: 1 x Veg Manchurian at ₹231 | pass |
+| 21 | a vegetarian dinner without dairy under 350 (Delhi) | yes | ordered: 1 x Vada Pav at ₹92 | pass |
 | 22 | chicken biryani for two (Hyderabad) | yes | ordered: 2 x Hyderabadi Chicken Biryani at ₹286 | pass |
-| 23 | jain food, gluten free (Pune) | yes | ordered: 1 x Paneer Butter Masala (Regular) at ₹341 | pass |
+| 23 | jain food, gluten free (Pune) | yes | ordered: 1 x Jeera Rice at ₹286 | pass |
 | 24 | chinese food, I am allergic to soy (Chennai) | no | declined | pass |
 | 25 | make it two (Bengaluru) | yes | asked | pass |
 | 26 | egg fried rice please (Mumbai) | no | declined | pass |

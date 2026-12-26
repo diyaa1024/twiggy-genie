@@ -317,6 +317,18 @@ Entries marked "planned" are designed but not built yet.
 - Another restaurant's dish: "Empty it and start a new cart". Over your limit: "Raise my limit to ₹572".
 - Diet and allergy refusals have no such button, because nothing may override them.
 
+### Error messages are written once, for people
+- **Decision:** `web/lib/messages.ts` holds the wording. It never shows the API's raw validation text,
+  which once printed a pattern on the sign-up page. Each message sits under its own field.
+- **Why in the web app:** the API's refusals are also read by AI models through MCP, and they need the
+  technical words, such as "confirmation id".
+- **The form checks first, the server checks again.** The first saves a trip and shows every mistake
+  at once (`web/lib/checkForm.ts`). Only the second can be trusted.
+- **Trade-off:** the field rules exist twice, in `checkForm.ts` and `api/schemas.py`. If they drift apart,
+  the server still decides, and its answer gets the same plain message.
+- Sign-up says when an email already has an account. That is helpful, but it lets someone test whether an
+  email is registered. Login does not: a wrong email and a wrong password get the same message.
+
 ### The page knows when Genie is waiting for a yes
 - The last event of each reply says so. If Genie is not waiting, the "Place order" button goes away.
 

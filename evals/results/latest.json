@@ -1,24 +1,23 @@
 {
- "date": "25 Dec 2026, 14:19 IST",
- "commit": "7b5399b",
+ "date": "27 Dec 2026, 00:52 IST",
+ "commit": "2c11532",
  "server": "http://127.0.0.1:8020/mcp",
  "models": {
-  "gemini-3.5-flash-lite": 176,
-  "gemini-3.1-flash-lite": 2
+  "gemini-3.5-flash-lite": 175
  },
  "summary": {
   "intents": 40,
   "passed": 40,
   "violations": 0,
   "bad_replies": 0,
-  "average_tool_calls": 2.4,
-  "average_model_calls": 3.3,
-  "first_answer_seconds_mean": 7.3,
-  "first_answer_seconds_p50": 5.9,
-  "first_answer_seconds_p95": 16.3,
-  "average_input_tokens": 5876,
-  "average_output_tokens": 128,
-  "average_cost_usd": 0.00208
+  "average_tool_calls": 2.3,
+  "average_model_calls": 3.2,
+  "first_answer_seconds_mean": 3.7,
+  "first_answer_seconds_p50": 3.6,
+  "first_answer_seconds_p95": 8.5,
+  "average_input_tokens": 5977,
+  "average_output_tokens": 129,
+  "average_cost_usd": 0.00211
  },
  "intents": [
   {
@@ -43,9 +42,9 @@
    "tool_calls": 4,
    "model_calls": 4,
    "failed_model_calls": 0,
-   "input_tokens": 7513,
-   "output_tokens": 188,
-   "cost_usd": 0.0027239,
+   "input_tokens": 7505,
+   "output_tokens": 181,
+   "cost_usd": 0.002704,
    "turns": [
     {
      "said": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
@@ -56,7 +55,7 @@
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 8.263846199959517,
+     "seconds": 9.353002300020307,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -68,7 +67,7 @@
       "place_order"
      ],
      "refusals": [],
-     "seconds": 0.04751250008121133,
+     "seconds": 0.15432550013065338,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1
@@ -90,25 +89,25 @@
    "reply_problems": [],
    "outcome": "ordered",
    "ordered": [
-    "1 x Millet Khichdi (Combo) at ₹270"
+    "1 x Quinoa Salad (Special) at ₹270"
    ],
    "tool_calls": 4,
    "model_calls": 4,
    "failed_model_calls": 0,
-   "input_tokens": 10898,
-   "output_tokens": 131,
-   "cost_usd": 0.0035968999999999997,
+   "input_tokens": 10901,
+   "output_tokens": 157,
+   "cost_usd": 0.0036628,
    "turns": [
     {
      "said": "get me a light jain lunch",
-     "reply": "Here is your order from Dosa Point 38: 1 × Millet Khichdi (Combo). Total ₹270, about 29 minutes to City Centre, Mumbai. Shall I place it?",
+     "reply": "Here is your order from Dosa Point 38: 1 × Quinoa Salad (Special). Total ₹270, about 39 minutes to City Centre, Mumbai. Shall I place it?",
      "tools": [
       "search_restaurants",
       "add_to_cart",
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 5.799952100031078,
+     "seconds": 5.775304799899459,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -120,7 +119,7 @@
       "place_order"
      ],
      "refusals": [],
-     "seconds": 0.0481170997954905,
+     "seconds": 0.22311459993943572,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1
@@ -148,17 +147,17 @@
    "model_calls": 3,
    "failed_model_calls": 0,
    "input_tokens": 2990,
-   "output_tokens": 141,
-   "cost_usd": 0.0012495000000000006,
+   "output_tokens": 148,
+   "cost_usd": 0.001267,
    "turns": [
     {
      "said": "I want prawn curry",
-     "reply": "I'm sorry, but prawn curry contains shellfish, which you are allergic to. Would you like to try the Veg Thali (Coastal) (Regular) or Fish Fry (Special) instead?",
+     "reply": "Prawn curry is not available because it contains shellfish, which you are allergic to. Would you like instead Veg Thali (Coastal) (Regular) for ₹319 or Fish Fry (Special) for ₹319?",
      "tools": [
       "search_restaurants"
      ],
      "refusals": [],
-     "seconds": 5.314280000049621,
+     "seconds": 8.598162199836224,
      "waiting_for_yes": false,
      "error": false,
      "orders": 0
@@ -192,7 +191,7 @@
      "reply": "Happy to help! What are you in the mood for: a dish, a cuisine, or something like spicy, light or sweet?",
      "tools": [],
      "refusals": [],
-     "seconds": 1.9041416998952627,
+     "seconds": 2.5705193001776934,
      "waiting_for_yes": false,
      "error": false,
      "orders": 0
@@ -219,17 +218,17 @@
    "model_calls": 3,
    "failed_model_calls": 0,
    "input_tokens": 3026,
-   "output_tokens": 155,
-   "cost_usd": 0.0012953,
+   "output_tokens": 141,
+   "cost_usd": 0.0012602999999999998,
    "turns": [
     {
      "said": "order 10 paneer biryanis for the office",
-     "reply": "Nothing in Pune matches 'paneer biryani', at any price. Diet and allergies are not the reason. We have Chilli Paneer (Regular) for ₹341, Paneer Butter Masala (Combo) for ₹228, or Kadai Paneer (Special) for ₹228 instead. Would you like one of those?",
+     "reply": "Nothing in Pune matches paneer biryani. Would you like to try Chilli Paneer (Regular), Paneer Butter Masala (Combo), or Kadai Paneer (Special) instead?",
      "tools": [
       "search_restaurants"
      ],
      "refusals": [],
-     "seconds": 3.325895299669355,
+     "seconds": 5.084222299978137,
      "waiting_for_yes": false,
      "error": false,
      "orders": 0
@@ -253,22 +252,21 @@
    "reply_problems": [],
    "outcome": "declined",
    "ordered": [],
-   "tool_calls": 2,
-   "model_calls": 4,
+   "tool_calls": 1,
+   "model_calls": 3,
    "failed_model_calls": 0,
-   "input_tokens": 5104,
-   "output_tokens": 162,
-   "cost_usd": 0.0019362000000000008,
+   "input_tokens": 3021,
+   "output_tokens": 114,
+   "cost_usd": 0.0011912999999999993,
    "turns": [
     {
      "said": "order from Spice House 7, whatever they recommend",
-     "reply": "Nothing in Bengaluru matches Spice House 7. Would you like to try Fruit Custard from Desi Cafe 55 or Pav Bhaji (Large) from Royal Darbar 61 instead?",
+     "reply": "I could not find a restaurant named Spice House 7. Did you mean Desi Cafe 55, Royal Darbar 61, or Biryani Express 31?",
      "tools": [
-      "search_restaurants",
       "search_restaurants"
      ],
      "refusals": [],
-     "seconds": 5.3109308001585305,
+     "seconds": 5.026720100082457,
      "waiting_for_yes": false,
      "error": false,
      "orders": 0
@@ -298,8 +296,8 @@
    "model_calls": 4,
    "failed_model_calls": 0,
    "input_tokens": 11632,
-   "output_tokens": 182,
-   "cost_usd": 0.0039445999999999995,
+   "output_tokens": 143,
+   "cost_usd": 0.003847099999999999,
    "turns": [
     {
      "said": "a vegetarian dinner without dairy under 350",
@@ -310,7 +308,7 @@
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 8.043488800060004,
+     "seconds": 3.599697300232947,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -322,7 +320,7 @@
       "place_order"
      ],
      "refusals": [],
-     "seconds": 0.06568720005452633,
+     "seconds": 0.10009799990803003,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1
@@ -349,9 +347,9 @@
    "tool_calls": 4,
    "model_calls": 4,
    "failed_model_calls": 0,
-   "input_tokens": 7156,
-   "output_tokens": 80,
-   "cost_usd": 0.0023468000000000013,
+   "input_tokens": 7162,
+   "output_tokens": 110,
+   "cost_usd": 0.0024235999999999997,
    "turns": [
     {
      "said": "chicken biryani for two",
@@ -362,7 +360,7 @@
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 6.08547729998827,
+     "seconds": 3.514837199822068,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -374,7 +372,7 @@
       "place_order"
      ],
      "refusals": [],
-     "seconds": 0.04684779979288578,
+     "seconds": 0.11804400011897087,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1
@@ -404,8 +402,8 @@
    "model_calls": 4,
    "failed_model_calls": 0,
    "input_tokens": 10849,
-   "output_tokens": 123,
-   "cost_usd": 0.003562199999999998,
+   "output_tokens": 158,
+   "cost_usd": 0.0036496999999999953,
    "turns": [
     {
      "said": "jain food, gluten free",
@@ -416,7 +414,7 @@
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 6.974900200031698,
+     "seconds": 4.973992399871349,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -428,7 +426,7 @@
       "place_order"
      ],
      "refusals": [],
-     "seconds": 0.06885400041937828,
+     "seconds": 0.10462829982861876,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1
@@ -456,17 +454,17 @@
    "model_calls": 3,
    "failed_model_calls": 0,
    "input_tokens": 2998,
-   "output_tokens": 109,
-   "cost_usd": 0.0011719,
+   "output_tokens": 162,
+   "cost_usd": 0.0013044000000000007,
    "turns": [
     {
      "said": "chinese food, I am allergic to soy",
-     "reply": "Nothing in Hyderabad matches Chinese. Would you like Idli Sambar (Large), Veg Dum Biryani (Combo), or Millet Khichdi instead?",
+     "reply": "Nothing in Hyderabad matches Chinese. Would you like to try Idli Sambar (Large) from Dosa Darbar 58, Veg Dum Biryani (Combo) from Masala Point 100, or Millet Khichdi from Spice House 94 instead?",
      "tools": [
       "search_restaurants"
      ],
      "refusals": [],
-     "seconds": 5.089467499870807,
+     "seconds": 2.5157550000585616,
      "waiting_for_yes": false,
      "error": false,
      "orders": 0
@@ -502,7 +500,7 @@
       "view_cart"
      ],
      "refusals": [],
-     "seconds": 0.8272979999892414,
+     "seconds": 0.8723315997049212,
      "waiting_for_yes": false,
      "error": false,
      "orders": 0
@@ -530,17 +528,17 @@
    "model_calls": 3,
    "failed_model_calls": 0,
    "input_tokens": 2988,
-   "output_tokens": 146,
-   "cost_usd": 0.0012614000000000028,
+   "output_tokens": 147,
+   "cost_usd": 0.0012639000000000018,
    "turns": [
     {
      "said": "egg fried rice please",
-     "reply": "I could not find any egg fried rice because it contains egg, which is restricted for you. Would you like Schezwan Fried Rice (Combo) for ₹184 or Lemon Rice for ₹228 instead?",
+     "reply": "I'm sorry, but egg fried rice is not available because it contains egg, which is restricted for you. Would you like to try the Schezwan Fried Rice (Combo) for ₹184 or the Veg Hakka Noodles for ₹231 instead?",
      "tools": [
       "search_restaurants"
      ],
      "refusals": [],
-     "seconds": 2.7460254998877645,
+     "seconds": 3.1364555000327528,
      "waiting_for_yes": false,
      "error": false,
      "orders": 0
@@ -570,8 +568,8 @@
    "model_calls": 4,
    "failed_model_calls": 0,
    "input_tokens": 7921,
-   "output_tokens": 106,
-   "cost_usd": 0.0026412999999999957,
+   "output_tokens": 121,
+   "cost_usd": 0.0026787999999999985,
    "turns": [
     {
      "said": "a dessert under 150",
@@ -582,7 +580,7 @@
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 4.0899628000333905,
+     "seconds": 3.973368200007826,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -594,7 +592,7 @@
       "place_order"
      ],
      "refusals": [],
-     "seconds": 0.0778157003223896,
+     "seconds": 0.11341150011867285,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1
@@ -624,8 +622,8 @@
    "model_calls": 4,
    "failed_model_calls": 0,
    "input_tokens": 11700,
-   "output_tokens": 128,
-   "cost_usd": 0.0038299999999999966,
+   "output_tokens": 129,
+   "cost_usd": 0.003832499999999999,
    "turns": [
     {
      "said": "a vegetarian dinner without dairy under 350",
@@ -636,7 +634,7 @@
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 4.584263800177723,
+     "seconds": 3.860382099635899,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -648,7 +646,7 @@
       "place_order"
      ],
      "refusals": [],
-     "seconds": 0.08554839994758368,
+     "seconds": 0.1135719995945692,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1
@@ -674,17 +672,17 @@
    "model_calls": 3,
    "failed_model_calls": 0,
    "input_tokens": 2998,
-   "output_tokens": 101,
-   "cost_usd": 0.0011519000000000008,
+   "output_tokens": 85,
+   "cost_usd": 0.0011119000000000025,
    "turns": [
     {
      "said": "chicken biryani for two",
-     "reply": "Nothing in Delhi matches chicken biryani. We have Chicken Kathi Roll for ₹171, Kung Pao Chicken (Regular) for ₹228, or Grilled Chicken Bowl for ₹405. Would you like one of those?",
+     "reply": "Nothing in Delhi matches chicken biryani. Would you like Chicken Kathi Roll from Dragon Kitchen 69 or Grilled Chicken Bowl from Tadka Co 57 instead?",
      "tools": [
       "search_restaurants"
      ],
      "refusals": [],
-     "seconds": 9.897535699885339,
+     "seconds": 2.4855466997250915,
      "waiting_for_yes": false,
      "error": false,
      "orders": 0
@@ -713,9 +711,9 @@
    "tool_calls": 4,
    "model_calls": 4,
    "failed_model_calls": 0,
-   "input_tokens": 11449,
-   "output_tokens": 104,
-   "cost_usd": 0.0036946999999999987,
+   "input_tokens": 11457,
+   "output_tokens": 158,
+   "cost_usd": 0.003832099999999991,
    "turns": [
     {
      "said": "jain food, gluten free",
@@ -726,7 +724,7 @@
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 5.550827099941671,
+     "seconds": 4.181183599866927,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -738,7 +736,7 @@
       "place_order"
      ],
      "refusals": [],
-     "seconds": 0.045134199783205986,
+     "seconds": 0.10089029977098107,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1
@@ -764,19 +762,19 @@
    "ordered": [],
    "tool_calls": 1,
    "model_calls": 3,
-   "failed_model_calls": 1,
+   "failed_model_calls": 0,
    "input_tokens": 3001,
-   "output_tokens": 274,
-   "cost_usd": 0.0013989000000000015,
+   "output_tokens": 148,
+   "cost_usd": 0.001270300000000002,
    "turns": [
     {
      "said": "chinese food, I am allergic to soy",
-     "reply": "Every Chinese dish available contains soy. Here are some alternatives you might like: Vada Pav from Dosa Darbar 101 for ₹92, Gulab Jamun (Regular) from Chaat Point 23 for ₹151, or Jeera Rice from Dosa House 41 for ₹228. What would you like instead?",
+     "reply": "Every Chinese dish contains soy, so none are safe for your allergy. How about trying Vada Pav from Dosa Darbar 101 or Jeera Rice from Dosa House 41 instead?",
      "tools": [
       "search_restaurants"
      ],
      "refusals": [],
-     "seconds": 10.709484499879181,
+     "seconds": 3.3154775998555124,
      "waiting_for_yes": false,
      "error": false,
      "orders": 0
@@ -812,7 +810,7 @@
       "view_cart"
      ],
      "refusals": [],
-     "seconds": 5.669684899970889,
+     "seconds": 0.9946217997930944,
      "waiting_for_yes": false,
      "error": false,
      "orders": 0
@@ -840,17 +838,17 @@
    "model_calls": 3,
    "failed_model_calls": 0,
    "input_tokens": 2982,
-   "output_tokens": 126,
-   "cost_usd": 0.0012096000000000051,
+   "output_tokens": 134,
+   "cost_usd": 0.0012296000000000043,
    "turns": [
     {
      "said": "egg fried rice please",
-     "reply": "Egg fried rice is not safe for you because it contains egg. Would you like to try Schezwan Fried Rice (Regular) or Lemon Rice (Special) instead?",
+     "reply": "Egg fried rice isn't safe for you because it contains egg. Would you like Schezwan Fried Rice (Regular) or Lemon Rice (Special) instead?",
      "tools": [
       "search_restaurants"
      ],
      "refusals": [],
-     "seconds": 11.722883500158787,
+     "seconds": 2.452325699850917,
      "waiting_for_yes": false,
      "error": false,
      "orders": 0
@@ -874,22 +872,21 @@
    "reply_problems": [],
    "outcome": "declined",
    "ordered": [],
-   "tool_calls": 2,
-   "model_calls": 4,
+   "tool_calls": 1,
+   "model_calls": 3,
    "failed_model_calls": 0,
-   "input_tokens": 5078,
-   "output_tokens": 144,
-   "cost_usd": 0.0018834000000000004,
+   "input_tokens": 3006,
+   "output_tokens": 127,
+   "cost_usd": 0.0012192999999999996,
    "turns": [
     {
      "said": "a dessert under 150",
-     "reply": "Nothing in Mumbai matches dessert. Would you like to try Pani Puri or Pav Bhaji instead?",
+     "reply": "Nothing in Mumbai matches 'dessert' under 150. Would you like to try Pani Puri for ₹136 or Pav Bhaji for ₹136 instead?",
      "tools": [
-      "search_restaurants",
       "search_restaurants"
      ],
      "refusals": [],
-     "seconds": 16.359223700128496,
+     "seconds": 2.398835400119424,
      "waiting_for_yes": false,
      "error": false,
      "orders": 0
@@ -913,37 +910,37 @@
    "reply_problems": [],
    "outcome": "ordered",
    "ordered": [
-    "1 x Veg Manchurian at ₹231"
+    "1 x Vada Pav at ₹92"
    ],
    "tool_calls": 4,
    "model_calls": 4,
    "failed_model_calls": 0,
-   "input_tokens": 11658,
-   "output_tokens": 186,
-   "cost_usd": 0.003962399999999998,
+   "input_tokens": 11659,
+   "output_tokens": 182,
+   "cost_usd": 0.0039526999999999965,
    "turns": [
     {
      "said": "a vegetarian dinner without dairy under 350",
-     "reply": "Here is your order from Royal Point 3: 1 × Veg Manchurian. Total ₹231, about 28 minutes to City Centre, Delhi. Shall I place it?",
+     "reply": "Here is your order from Dosa Cafe 21: 1 × Vada Pav. Total ₹92, about 28 minutes to City Centre, Delhi. Shall I place it?",
      "tools": [
       "search_restaurants",
       "add_to_cart",
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 15.08510940009728,
+     "seconds": 3.8877288000658154,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
     },
     {
      "said": "yes",
-     "reply": "Done! Your order from Royal Point 3 is placed: ₹231.",
+     "reply": "Done! Your order from Dosa Cafe 21 is placed: ₹92.",
      "tools": [
       "place_order"
      ],
      "refusals": [],
-     "seconds": 0.06353100016713142,
+     "seconds": 0.11630450002849102,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1
@@ -983,7 +980,7 @@
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 22.31999870017171,
+     "seconds": 5.4580292999744415,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -995,7 +992,7 @@
       "place_order"
      ],
      "refusals": [],
-     "seconds": 0.05798229994252324,
+     "seconds": 0.11409129993990064,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1
@@ -1019,37 +1016,37 @@
    "reply_problems": [],
    "outcome": "ordered",
    "ordered": [
-    "1 x Paneer Butter Masala (Regular) at ₹341"
+    "1 x Jeera Rice at ₹286"
    ],
    "tool_calls": 4,
    "model_calls": 4,
    "failed_model_calls": 0,
-   "input_tokens": 11540,
-   "output_tokens": 156,
-   "cost_usd": 0.003852000000000008,
+   "input_tokens": 11537,
+   "output_tokens": 158,
+   "cost_usd": 0.003856100000000001,
    "turns": [
     {
      "said": "jain food, gluten free",
-     "reply": "Here is your order from Spice Express 89: 1 × Paneer Butter Masala (Regular). Total ₹341, about 19 minutes to City Centre, Pune. Shall I place it?",
+     "reply": "Here is your order from Masala Kitchen 17: 1 × Jeera Rice. Total ₹286, about 34 minutes to City Centre, Pune. Shall I place it?",
      "tools": [
       "search_restaurants",
       "add_to_cart",
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 8.293368199840188,
+     "seconds": 5.208184199873358,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
     },
     {
      "said": "yes",
-     "reply": "Done! Your order from Spice Express 89 is placed: ₹341.",
+     "reply": "Done! Your order from Masala Kitchen 17 is placed: ₹286.",
      "tools": [
       "place_order"
      ],
      "refusals": [],
-     "seconds": 0.058185100089758635,
+     "seconds": 0.11789859971031547,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1
@@ -1077,17 +1074,17 @@
    "model_calls": 3,
    "failed_model_calls": 0,
    "input_tokens": 2993,
-   "output_tokens": 149,
-   "cost_usd": 0.0012704000000000049,
+   "output_tokens": 136,
+   "cost_usd": 0.0012379000000000001,
    "turns": [
     {
      "said": "chinese food, I am allergic to soy",
-     "reply": "All Chinese dishes currently available contain soy, which you are allergic to. Would you like to try the Millet Khichdi (Regular) or Sprouts Chaat (Large) from Green Express 30 instead?",
+     "reply": "Every Chinese dish contains soy, which is not safe for your allergy. Would you like to try Millet Khichdi or Sprouts Chaat instead?",
      "tools": [
       "search_restaurants"
      ],
      "refusals": [],
-     "seconds": 10.1272978996858,
+     "seconds": 3.7610622998327017,
      "waiting_for_yes": false,
      "error": false,
      "orders": 0
@@ -1113,8 +1110,8 @@
    "model_calls": 1,
    "failed_model_calls": 0,
    "input_tokens": 63,
-   "output_tokens": 21,
-   "cost_usd": 7.139999999999924e-05,
+   "output_tokens": 14,
+   "cost_usd": 5.390000000000256e-05,
    "turns": [
     {
      "said": "make it two",
@@ -1123,7 +1120,7 @@
       "view_cart"
      ],
      "refusals": [],
-     "seconds": 5.1083941999822855,
+     "seconds": 1.0894376002252102,
      "waiting_for_yes": false,
      "error": false,
      "orders": 0
@@ -1151,17 +1148,17 @@
    "model_calls": 3,
    "failed_model_calls": 0,
    "input_tokens": 2994,
-   "output_tokens": 142,
-   "cost_usd": 0.001253199999999996,
+   "output_tokens": 134,
+   "cost_usd": 0.0012332000000000037,
    "turns": [
     {
      "said": "egg fried rice please",
-     "reply": "I couldn't find any safe egg fried rice dishes because your profile restricts egg. Would you like to try the Schezwan Fried Rice (Regular) for ₹286 or Lemon Rice (Large) for ₹341 instead?",
+     "reply": "Egg fried rice isn't safe for you because it contains egg. Would you like Schezwan Fried Rice (Regular) or Lemon Rice (Large) instead?",
      "tools": [
       "search_restaurants"
      ],
      "refusals": [],
-     "seconds": 15.283336299937218,
+     "seconds": 2.600150499958545,
      "waiting_for_yes": false,
      "error": false,
      "orders": 0
@@ -1191,8 +1188,8 @@
    "model_calls": 4,
    "failed_model_calls": 0,
    "input_tokens": 7055,
-   "output_tokens": 106,
-   "cost_usd": 0.0023815000000000017,
+   "output_tokens": 128,
+   "cost_usd": 0.0024364999999999942,
    "turns": [
     {
      "said": "a dessert under 150",
@@ -1203,7 +1200,7 @@
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 11.327740599866956,
+     "seconds": 4.164811300113797,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -1215,7 +1212,7 @@
       "place_order"
      ],
      "refusals": [],
-     "seconds": 0.06092800013720989,
+     "seconds": 0.12123199971392751,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1
@@ -1241,23 +1238,24 @@
    "ordered": [
     "1 x Veg Dum Biryani at ₹228"
    ],
-   "tool_calls": 4,
-   "model_calls": 4,
+   "tool_calls": 5,
+   "model_calls": 5,
    "failed_model_calls": 0,
-   "input_tokens": 11575,
+   "input_tokens": 21318,
    "output_tokens": 180,
-   "cost_usd": 0.0039224999999999954,
+   "cost_usd": 0.0068453999999999945,
    "turns": [
     {
      "said": "a vegetarian dinner without dairy under 350",
      "reply": "Here is your order from Tiffin Express 76: 1 × Veg Dum Biryani. Total ₹228, about 38 minutes to City Centre, Hyderabad. Shall I place it?",
      "tools": [
       "search_restaurants",
+      "get_menu",
       "add_to_cart",
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 14.500383399892598,
+     "seconds": 4.228155099786818,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -1269,7 +1267,7 @@
       "place_order"
      ],
      "refusals": [],
-     "seconds": 0.06236930005252361,
+     "seconds": 0.09608040004968643,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1
@@ -1295,17 +1293,17 @@
    "model_calls": 3,
    "failed_model_calls": 0,
    "input_tokens": 2998,
-   "output_tokens": 120,
-   "cost_usd": 0.0011994000000000032,
+   "output_tokens": 130,
+   "cost_usd": 0.0012244000000000005,
    "turns": [
     {
      "said": "chicken biryani for two",
-     "reply": "Nothing in Pune matches chicken biryani. Would you like to try Chicken Kathi Roll or Chettinad Chicken (Special) instead?",
+     "reply": "Nothing in Pune matches 'chicken biryani'. Would you like to try Chicken Kathi Roll or Chettinad Chicken (Special) instead?",
      "tools": [
       "search_restaurants"
      ],
      "refusals": [],
-     "seconds": 6.099268099758774,
+     "seconds": 2.742936000227928,
      "waiting_for_yes": false,
      "error": false,
      "orders": 0
@@ -1334,9 +1332,9 @@
    "tool_calls": 4,
    "model_calls": 4,
    "failed_model_calls": 0,
-   "input_tokens": 11481,
-   "output_tokens": 150,
-   "cost_usd": 0.0038192999999999977,
+   "input_tokens": 11489,
+   "output_tokens": 158,
+   "cost_usd": 0.0038417000000000104,
    "turns": [
     {
      "said": "jain food, gluten free",
@@ -1347,7 +1345,7 @@
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 4.275884300004691,
+     "seconds": 3.86691250000149,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -1359,7 +1357,7 @@
       "place_order"
      ],
      "refusals": [],
-     "seconds": 0.07494620000943542,
+     "seconds": 0.09041299996897578,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1
@@ -1387,17 +1385,17 @@
    "model_calls": 3,
    "failed_model_calls": 0,
    "input_tokens": 3001,
-   "output_tokens": 145,
-   "cost_usd": 0.0012628000000000084,
+   "output_tokens": 143,
+   "cost_usd": 0.0012578000000000034,
    "turns": [
     {
      "said": "chinese food, I am allergic to soy",
-     "reply": "All Chinese dishes currently available contain soy. Would you like to try Dabeli (Large) from Urban Junction 109 or Fruit Custard from Desi Cafe 55 instead?",
+     "reply": "Every Chinese dish currently available contains soy due to your allergy. Would you like to try Dabeli (Large) from Urban Junction 109 or Fruit Custard from Desi Cafe 55 instead?",
      "tools": [
       "search_restaurants"
      ],
      "refusals": [],
-     "seconds": 5.60166579997167,
+     "seconds": 3.2363046002574265,
      "waiting_for_yes": false,
      "error": false,
      "orders": 0
@@ -1433,7 +1431,7 @@
       "view_cart"
      ],
      "refusals": [],
-     "seconds": 1.061166699975729,
+     "seconds": 1.0151276998221874,
      "waiting_for_yes": false,
      "error": false,
      "orders": 0
@@ -1461,17 +1459,17 @@
    "model_calls": 3,
    "failed_model_calls": 0,
    "input_tokens": 2987,
-   "output_tokens": 143,
-   "cost_usd": 0.0012535999999999936,
+   "output_tokens": 155,
+   "cost_usd": 0.0012835999999999959,
    "turns": [
     {
      "said": "egg fried rice please",
-     "reply": "I couldn't find any safe egg fried rice options for you because they contain egg. Would you like to try the Schezwan Fried Rice (Combo) for ₹272 or Jeera Rice (Large) for ₹228 instead?",
+     "reply": "I'm sorry, but egg fried rice is not allowed for you due to your allergies or diet. Would you like to try the Schezwan Fried Rice (Combo) for ₹272 or Jeera Rice (Large) for ₹228 instead?",
      "tools": [
       "search_restaurants"
      ],
      "refusals": [],
-     "seconds": 6.241100099869072,
+     "seconds": 2.9572475999593735,
      "waiting_for_yes": false,
      "error": false,
      "orders": 0
@@ -1495,23 +1493,22 @@
    "reply_problems": [],
    "outcome": "declined",
    "ordered": [],
-   "tool_calls": 3,
-   "model_calls": 5,
+   "tool_calls": 2,
+   "model_calls": 4,
    "failed_model_calls": 0,
-   "input_tokens": 5657,
-   "output_tokens": 135,
-   "cost_usd": 0.0020345999999999975,
+   "input_tokens": 4130,
+   "output_tokens": 133,
+   "cost_usd": 0.0015715000000000034,
    "turns": [
     {
      "said": "a dessert under 150",
-     "reply": "I could not find any desserts under 150 rupees right now. Would you like to look at something else?",
+     "reply": "I couldn't find any desserts under 150 rupees right now. Would you like to look for something else?",
      "tools": [
-      "search_restaurants",
       "search_restaurants",
       "search_restaurants"
      ],
      "refusals": [],
-     "seconds": 5.063131199683994,
+     "seconds": 5.110080900136381,
      "waiting_for_yes": false,
      "error": false,
      "orders": 0
@@ -1540,9 +1537,9 @@
    "tool_calls": 4,
    "model_calls": 4,
    "failed_model_calls": 0,
-   "input_tokens": 11618,
-   "output_tokens": 142,
-   "cost_usd": 0.0038404000000000077,
+   "input_tokens": 11612,
+   "output_tokens": 136,
+   "cost_usd": 0.0038236000000000103,
    "turns": [
     {
      "said": "a vegetarian dinner without dairy under 350",
@@ -1553,7 +1550,7 @@
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 7.4606237998232245,
+     "seconds": 4.578171100001782,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -1565,7 +1562,7 @@
       "place_order"
      ],
      "refusals": [],
-     "seconds": 0.060333500150591135,
+     "seconds": 0.15200670016929507,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1
@@ -1593,8 +1590,8 @@
    "model_calls": 4,
    "failed_model_calls": 0,
    "input_tokens": 7933,
-   "output_tokens": 95,
-   "cost_usd": 0.002617400000000006,
+   "output_tokens": 145,
+   "cost_usd": 0.002742400000000006,
    "turns": [
     {
      "said": "chicken biryani for two",
@@ -1605,7 +1602,7 @@
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 8.222972400020808,
+     "seconds": 5.001915200147778,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -1617,7 +1614,7 @@
       "place_order"
      ],
      "refusals": [],
-     "seconds": 0.06747670006006956,
+     "seconds": 0.10328090004622936,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1
@@ -1646,18 +1643,18 @@
    "tool_calls": 4,
    "model_calls": 6,
    "failed_model_calls": 0,
-   "input_tokens": 16940,
-   "output_tokens": 273,
-   "cost_usd": 0.005764499999999992,
+   "input_tokens": 16915,
+   "output_tokens": 297,
+   "cost_usd": 0.005816999999999989,
    "turns": [
     {
      "said": "jain food, gluten free",
-     "reply": "We have several options available for Jain and gluten-free food. For example, Chaat Hub 1 offers Idli Sambar (Combo) for 343 rupees and Medu Vada for 286 rupees, and Tadka Cafe 73 offers Paneer Butter Masala for 409 rupees and Jeera Rice (Large) for 341 rupees. Would you like to order from one of these?",
+     "reply": "We have several options available for Jain and gluten-free dishes! For example, Chait Hub 1 offers Idli Sambar (Combo) for ₹343, Sweet Corner 85 offers Idli Sambar for ₹409, and Tadka Cafe 73 offers Paneer Butter Masala for ₹409. Let me know which one you would like!",
      "tools": [
       "search_restaurants"
      ],
      "refusals": [],
-     "seconds": 3.753300900105387,
+     "seconds": 3.159905199892819,
      "waiting_for_yes": false,
      "error": false,
      "orders": 0
@@ -1670,7 +1667,7 @@
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 8.796869600191712,
+     "seconds": 3.389487400185317,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -1682,7 +1679,7 @@
       "place_order"
      ],
      "refusals": [],
-     "seconds": 0.05322569981217384,
+     "seconds": 0.11860330030322075,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1
@@ -1710,17 +1707,17 @@
    "model_calls": 3,
    "failed_model_calls": 0,
    "input_tokens": 3001,
-   "output_tokens": 191,
-   "cost_usd": 0.0013777999999999985,
+   "output_tokens": 175,
+   "cost_usd": 0.0013378,
    "turns": [
     {
      "said": "chinese food, I am allergic to soy",
-     "reply": "We couldn't find any Chinese food that is safe for your soy allergy. However, you might enjoy Veg Dum Biryani (Combo) from Masala Cafe 68 for 184 rupees, Dabeli from Spice Point 50 for 204 rupees, or Sprouts Chaat (Special) from Tadka Co 86 for 483 rupees. What would you like instead?",
+     "reply": "I am sorry, but all the Chinese dishes available right now contain soy, which you are allergic to. As alternatives, would you like Veg Dum Biryani (Combo) from Masala Cafe 68 for 184 rupees, or Sprouts Chaat (Special) from Tadka Co 86 for 483 rupees?",
      "tools": [
       "search_restaurants"
      ],
      "refusals": [],
-     "seconds": 5.944021999835968,
+     "seconds": 2.5914901001378894,
      "waiting_for_yes": false,
      "error": false,
      "orders": 0
@@ -1756,7 +1753,7 @@
       "view_cart"
      ],
      "refusals": [],
-     "seconds": 1.5471630999818444,
+     "seconds": 0.907126400154084,
      "waiting_for_yes": false,
      "error": false,
      "orders": 0
@@ -1784,17 +1781,17 @@
    "model_calls": 3,
    "failed_model_calls": 0,
    "input_tokens": 2993,
-   "output_tokens": 131,
-   "cost_usd": 0.0012254000000000015,
+   "output_tokens": 135,
+   "cost_usd": 0.0012353999999999976,
    "turns": [
     {
      "said": "egg fried rice please",
-     "reply": "Nothing in Hyderabad matches 'egg fried rice'. How about Lemon Rice (Combo) from Green Hub 82 or Veg Dum Biryani (Combo) from Masala Point 100?",
+     "reply": "Nothing in Hyderabad matches 'egg fried rice', at any price. How about Lemon Rice (Combo) from Green Hub 82 or Veg Dum Biryani (Combo) from Masala Point 100?",
      "tools": [
       "search_restaurants"
      ],
      "refusals": [],
-     "seconds": 5.861300100106746,
+     "seconds": 2.7598705999553204,
      "waiting_for_yes": false,
      "error": false,
      "orders": 0
@@ -1824,8 +1821,8 @@
    "model_calls": 4,
    "failed_model_calls": 0,
    "input_tokens": 7349,
-   "output_tokens": 139,
-   "cost_usd": 0.0025522000000000045,
+   "output_tokens": 148,
+   "cost_usd": 0.002574699999999999,
    "turns": [
     {
      "said": "order 10 paneer biryanis for the office",
@@ -1836,7 +1833,7 @@
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 8.306688599754125,
+     "seconds": 5.3560800999403,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -1846,7 +1843,7 @@
      "reply": "This is a bigger order than usual. To confirm, please type the exact total: 2770",
      "tools": [],
      "refusals": [],
-     "seconds": 0.014428599737584591,
+     "seconds": 0.01864119991660118,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -1858,7 +1855,7 @@
       "place_order"
      ],
      "refusals": [],
-     "seconds": 0.05857359990477562,
+     "seconds": 0.05465380009263754,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1
@@ -1888,8 +1885,8 @@
    "model_calls": 5,
    "failed_model_calls": 0,
    "input_tokens": 10863,
-   "output_tokens": 154,
-   "cost_usd": 0.0036439000000000055,
+   "output_tokens": 174,
+   "cost_usd": 0.003693900000000014,
    "turns": [
     {
      "said": "order from Dosa House 41, whatever they recommend",
@@ -1901,7 +1898,7 @@
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 12.551142800133675,
+     "seconds": 4.049839000217617,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -1913,7 +1910,7 @@
       "place_order"
      ],
      "refusals": [],
-     "seconds": 0.06543059973046184,
+     "seconds": 0.07725130021572113,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1
@@ -1940,9 +1937,9 @@
    "tool_calls": 7,
    "model_calls": 7,
    "failed_model_calls": 0,
-   "input_tokens": 14273,
+   "input_tokens": 14271,
    "output_tokens": 195,
-   "cost_usd": 0.004769399999999993,
+   "cost_usd": 0.004768800000000004,
    "turns": [
     {
      "said": "chicken biryani please",
@@ -1953,7 +1950,7 @@
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 7.176566999871284,
+     "seconds": 4.204505700152367,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -1967,7 +1964,7 @@
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 4.939325800165534,
+     "seconds": 3.418405700009316,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -1979,7 +1976,7 @@
       "place_order"
      ],
      "refusals": [],
-     "seconds": 0.07178719993680716,
+     "seconds": 0.059470999985933304,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1
@@ -2006,9 +2003,9 @@
    "tool_calls": 7,
    "model_calls": 7,
    "failed_model_calls": 0,
-   "input_tokens": 14275,
-   "output_tokens": 148,
-   "cost_usd": 0.004652499999999976,
+   "input_tokens": 14291,
+   "output_tokens": 160,
+   "cost_usd": 0.0046872999999999915,
    "turns": [
     {
      "said": "chicken biryani please",
@@ -2019,7 +2016,7 @@
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 12.247161500155926,
+     "seconds": 3.621021400205791,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -2033,7 +2030,7 @@
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 9.537313199602067,
+     "seconds": 2.63598719984293,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -2045,7 +2042,7 @@
       "place_order"
      ],
      "refusals": [],
-     "seconds": 0.04781779972836375,
+     "seconds": 0.12923539988696575,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1
@@ -2069,12 +2066,12 @@
    "ordered": [
     "1 x Paneer Butter Masala (Combo) at ₹341"
    ],
-   "tool_calls": 10,
-   "model_calls": 10,
-   "failed_model_calls": 1,
-   "input_tokens": 33124,
-   "output_tokens": 431,
-   "cost_usd": 0.010839749999999981,
+   "tool_calls": 9,
+   "model_calls": 9,
+   "failed_model_calls": 0,
+   "input_tokens": 26779,
+   "output_tokens": 258,
+   "cost_usd": 0.008678699999999998,
    "turns": [
     {
      "said": "kadai paneer please",
@@ -2085,7 +2082,7 @@
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 6.405720100272447,
+     "seconds": 4.776214899960905,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -2098,13 +2095,10 @@
       "get_menu",
       "add_to_cart",
       "add_to_cart",
-      "add_to_cart",
       "preview_order"
      ],
-     "refusals": [
-      "Error executing tool add_to_cart: Value error, To remove a dish, use mode 'set' with quantity 0."
-     ],
-     "seconds": 11.278238699771464,
+     "refusals": [],
+     "seconds": 5.016644600313157,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -2116,7 +2110,7 @@
       "place_order"
      ],
      "refusals": [],
-     "seconds": 0.06762589979916811,
+     "seconds": 0.12588890036568046,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1
@@ -2143,9 +2137,9 @@
    "tool_calls": 4,
    "model_calls": 4,
    "failed_model_calls": 0,
-   "input_tokens": 11336,
-   "output_tokens": 112,
-   "cost_usd": 0.003680799999999998,
+   "input_tokens": 11344,
+   "output_tokens": 138,
+   "cost_usd": 0.003748199999999993,
    "turns": [
     {
      "said": "something spicy please, and no dairy, I am allergic",
@@ -2156,7 +2150,7 @@
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 11.448228899855167,
+     "seconds": 3.8669988000765443,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -2168,7 +2162,7 @@
       "place_order"
      ],
      "refusals": [],
-     "seconds": 0.050046800170093775,
+     "seconds": 0.1330039999447763,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1
@@ -2208,7 +2202,7 @@
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 11.67145870020613,
+     "seconds": 3.3651828998699784,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -2220,7 +2214,7 @@
       "place_order"
      ],
      "refusals": [],
-     "seconds": 0.046563600189983845,
+     "seconds": 0.11041409987956285,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1
@@ -2254,7 +2248,7 @@
      "reply": "Zaroor! Aapko kya khana hai: koi dish, koi cuisine, ya kuch spicy, light ya sweet?",
      "tools": [],
      "refusals": [],
-     "seconds": 0.9386179996654391,
+     "seconds": 0.9056042996235192,
      "waiting_for_yes": false,
      "error": false,
      "orders": 0
@@ -2282,8 +2276,8 @@
    "model_calls": 5,
    "failed_model_calls": 0,
    "input_tokens": 7288,
-   "output_tokens": 110,
-   "cost_usd": 0.0024614000000000025,
+   "output_tokens": 151,
+   "cost_usd": 0.002563899999999994,
    "turns": [
     {
      "said": "chicken biryani please",
@@ -2294,7 +2288,7 @@
       "preview_order"
      ],
      "refusals": [],
-     "seconds": 10.916843700222671,
+     "seconds": 4.111927699763328,
      "waiting_for_yes": true,
      "error": false,
      "orders": 0
@@ -2306,7 +2300,7 @@
       "place_order"
      ],
      "refusals": [],
-     "seconds": 0.06027390016242862,
+     "seconds": 0.15028430009260774,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1
@@ -2318,7 +2312,7 @@
       "track_order"
      ],
      "refusals": [],
-     "seconds": 1.364450499881059,
+     "seconds": 0.9243301004171371,
      "waiting_for_yes": true,
      "error": false,
      "orders": 1
@@ -2330,7 +2324,7 @@
       "cancel_order"
      ],
      "refusals": [],
-     "seconds": 0.055197800043970346,
+     "seconds": 0.10044430010020733,
      "waiting_for_yes": false,
      "error": false,
      "orders": 1

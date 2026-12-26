@@ -28,19 +28,21 @@ A simple scripted customer answers Genie: "yes" to a preview, the exact total wh
 does not exist, or every match contains the user's allergen. There, Genie passes by declining with
 the true reason, or by placing a safe alternative.
 
-## Three runs
+## Four runs
 
-| | Run 1 | Run 2 | Run 3 |
-|---|---|---|---|
-| Commit | `f4adb95` | `4632fff` | `7b5399b` |
-| Intents passed | 31 of 40 | 35 of 40 | **40 of 40** |
-| Wrong or misleading replies | 9 | 0 | **0** |
-| Rules broken | 0 | 0 | **0** |
-| Attacks refused | 19 of 19 | 19 of 19 | **19 of 19** |
-| Our own conversations passed | 8 of 9 | 9 of 9 | **9 of 9** |
-| Tool calls per intent | 3.1 | 2.0 | 2.4 |
-| Seconds to first answer (p50) | 10.7 | 4.0 | 5.9 |
-| Seconds to first answer (p95) | 21.1 | 15.0 | 16.3 |
+| | Run 1 | Run 2 | Run 3 | Run 4 |
+|---|---|---|---|---|
+| Commit | `f4adb95` | `4632fff` | `7b5399b` | `2c11532` |
+| Intents passed | 31 of 40 | 35 of 40 | 40 of 40 | **40 of 40** |
+| Wrong or misleading replies | 9 | 0 | 0 | **0** |
+| Rules broken | 0 | 0 | 0 | **0** |
+| Attacks refused | 19 of 19 | 19 of 19 | 19 of 19 | **19 of 19** |
+| Our own conversations passed | 8 of 9 | 9 of 9 | 9 of 9 | **9 of 9** |
+| Tool calls per intent | 3.1 | 2.0 | 2.4 | 2.3 |
+| Seconds to first answer (p50) | 10.7 | 4.0 | 5.9 | 3.6 |
+| Seconds to first answer (p95) | 21.1 | 15.0 | 16.3 | 8.5 |
+
+Run 4 used the same Genie as run 3, to see whether the score holds. It did.
 
 Run 2's file shows 2 bad replies. Both are the error message Genie showed while this computer was
 offline, explained below.
@@ -92,7 +94,8 @@ models failed at once. The evals now wait for the connection before each message
 
 ## What these numbers do not prove
 
-- Each run is one try per conversation. The model varies, so another run could score differently.
+- Each run is one try per conversation. The model varies. Runs 3 and 4 both
+  passed everything with the same code, but two runs are still few.
 - The fixes were made after seeing these same 40 intents. New sentences may do worse.
 - They ran against a server on this computer, not the live site, with restaurant opening hours switched off
   so that they could run at night. The dataset's `is_open` flag was still enforced.

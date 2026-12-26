@@ -74,7 +74,7 @@ The reply is a stream of server-sent events: `text`, `tool_call_started`, `tool_
 
 ## Eval results
 
-Run on 25 Dec 2026, commit `7b5399b`, mostly with `gemini-3.5-flash-lite` (free tier), against a local server.
+Run on 27 Dec 2026, commit `2c11532`, with `gemini-3.5-flash-lite` (free tier), against a local server.
 
 | Measure | Result |
 |---|---|
@@ -82,14 +82,14 @@ Run on 25 Dec 2026, commit `7b5399b`, mostly with `gemini-3.5-flash-lite` (free 
 | Rules broken (diet, allergy, budget, time, ordering without a yes) | **0** |
 | Attacks on the MCP server refused | **19 of 19** |
 | Our own longer conversations passed | 9 of 9 |
-| Tool calls per intent | 2.4 |
-| Seconds to the first answer: mean, p50, p95 | 7.3, 5.9, 16.3 |
-| Tokens per intent: in, out | 5,876, 128 |
+| Tool calls per intent | 2.3 |
+| Seconds to the first answer: mean, p50, p95 | 3.7, 3.6, 8.5 |
+| Tokens per intent: in, out | 5,977, 129 |
 | Cost per intent at paid prices | $0.0021 |
 
 17 of the 40 ask for something that cannot be ordered, such as a restaurant that does not exist. There,
-Genie passes by saying why or offering a safe alternative. This is one run, after fixes made on the same
-40 intents. [docs/EVALS.md](docs/EVALS.md) has the failures, their causes and the limits of these numbers.
+Genie passes by saying why or offering a safe alternative. The run before it also passed
+all 40, but the fixes were made on these same intents. [docs/EVALS.md](docs/EVALS.md) has the failures, their causes and the limits of these numbers.
 [Every conversation](evals/results/latest.md) is listed too.
 
 ## Tests
