@@ -16,9 +16,9 @@ export function AuthPage({ title, children }: { title: string; children: React.R
   const wish = useSyncExternalStore(neverChanges, readWish, () => null);
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,42%)]">
-      <main className="mx-auto w-full max-w-xl px-4 py-6 sm:px-6 lg:py-10">
-        <Link href="/" className="inline-block"><Logo className="text-[2.4rem]" /></Link>
-        <h1 className="mt-8 mb-6 font-display text-[2.6rem] leading-[1.08] text-balance">{title}</h1>
+      <main className="auth-main">
+        <Link href="/" className="self-start"><Logo className="text-[2.4rem]" /></Link>
+        <h1 className="auth-title font-display">{title}</h1>
         {wish && <p className="mb-6 rounded-2xl bg-turmeric px-4 py-3">Genie is holding your wish: <strong>{wish}</strong></p>}
         {children}
       </main>

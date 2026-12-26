@@ -131,6 +131,63 @@
     background: var(--color-paper);
   }
 
+  /* Login and sign-up: the form fills everything beside Genie. */
+  .auth-main {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: clamp(1.5rem, 4vh, 2.5rem) clamp(1rem, 5vw, 6rem);
+  }
+  .auth-title {
+    margin-block: clamp(1.25rem, 4vh, 2.5rem) clamp(1.25rem, 3vh, 2rem);
+    font-size: clamp(2.6rem, 5.4cqi, 3.6rem);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .login-form {
+    display: grid;
+    gap: 1.75rem;
+  }
+  /* Only login is short enough to sit in the middle, with larger fields. */
+  .auth-main:has(.login-form) .auth-title {
+    margin-top: auto;
+    padding-top: 2rem;
+    font-size: clamp(2.6rem, 11cqi, 6.5rem);
+  }
+  @media (min-width: 64rem) {
+    .login-form :is(.field, .button-main) {
+      min-height: 68px;
+      font-size: 1.2rem;
+    }
+  }
+  /* Rows share any spare height, so a tall screen has no gap at the bottom. */
+  .signup-form {
+    display: grid;
+    flex: 1;
+    align-content: space-between;
+    gap: 1.25rem;
+  }
+  @container (min-width: 46rem) {
+    .signup-form {
+      grid-template-columns: 1fr 1fr;
+    }
+    .signup-form > :not(.place-fields, .budget-field) {
+      grid-column: 1 / -1;
+    }
+    .signup-form .allergy-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    .signup-form .allergy-choices {
+      align-content: start;
+    }
+    .signup-form .allergy-others {
+      margin-top: 0;
+    }
+  }
+
   /* A paper bill with a torn lower edge. */
   .slip {
     --tooth: 16px;

@@ -26,7 +26,7 @@ export default function LoginPage() {
 
   return (
     <AuthPage title="Welcome back">
-      <form onSubmit={submit} className="grid gap-5">
+      <form onSubmit={submit} className="login-form">
         <label>
           <span className="font-semibold">Email</span>
           <input name="email" type="email" required autoComplete="email" className="field mt-1" />
@@ -38,7 +38,7 @@ export default function LoginPage() {
         <FormError message={error} />
         <button className="button-main" disabled={busy}>{busy ? "Logging in…" : "Log in"}</button>
       </form>
-      <p className="mt-6">
+      <p className="mt-6 mb-auto">
         New here? <Link href="/signup" className="font-semibold underline underline-offset-4">Create an account</Link>
       </p>
     </AuthPage>

@@ -28,7 +28,7 @@ export default function SignUpPage() {
 
   return (
     <AuthPage title="Tell Genie once, and it remembers">
-      <form onSubmit={submit} className="grid gap-6">
+      <form onSubmit={submit} className="signup-form">
         <div className="grid gap-4 sm:grid-cols-2">
           <label>
             <span className="font-semibold">Email</span>

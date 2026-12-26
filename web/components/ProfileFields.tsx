@@ -56,15 +56,15 @@ export function ProfileFields({ saved }: { saved?: Profile }) {
         </div>
       </fieldset></div>
 
-      <div><fieldset>
+      <div><fieldset className="allergy-fields">
         <legend className="mb-2 font-semibold">Any allergies?</legend>
-        <div className="flex flex-wrap gap-2">
+        <div className="allergy-choices flex flex-wrap gap-2">
           {ALLERGENS.map((name) => (
             <Choice key={name} type="checkbox" name="allergens" value={name} label={plain(name)}
               checked={saved?.allergens.includes(name) ?? false} />
           ))}
         </div>
-        <label className="mt-3 block">
+        <label className="allergy-others mt-3 block">
           <span className="text-soft">Others, separated by commas. Restaurants don’t list these,
             so Genie will warn you before each order.</span>
           <input name="other_allergies" className="field mt-1" autoComplete="off"
@@ -72,7 +72,7 @@ export function ProfileFields({ saved }: { saved?: Profile }) {
         </label>
       </fieldset></div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="place-fields grid gap-4 sm:grid-cols-2">
         <label>
           <span className="font-semibold">City</span>
           <select name="city" required className="field mt-1" value={city ?? ""}
@@ -91,7 +91,7 @@ export function ProfileFields({ saved }: { saved?: Profile }) {
       </div>
       {failed && <p role="alert" className="text-chilli">Can’t load the cities. Please refresh the page.</p>}
 
-      <label>
+      <label className="budget-field">
         <span className="font-semibold">Usual budget for an order, in rupees</span>
         <input name="budget" type="number" inputMode="numeric" min={1} max={100000} className="field mt-1"
           defaultValue={saved ? (saved.default_budget ?? "") : 500} />
