@@ -34,6 +34,6 @@ export function AuthPage({ title, children }: { title: string; children: React.R
   );
 }
 
-export function FormError({ message }: { message: string | null }) {
+export function FormError({ message }: { message?: string }) {
   return message ? <p role="alert" className="text-chilli">{message}</p> : null;
 }

@@ -1,3 +1,4 @@
+import { explain } from "./messages";
 import type { Cart, ChatEvent, Menu, Order, Preview, Profile, ProfileInput, Restaurant } from "./types";
 
 // Kept in localStorage: simple, and it survives a refresh. The trade-off is that a script
@@ -14,6 +15,7 @@ export class ApiError extends Error {
     message: string,
     readonly status: number,
     readonly code?: string, // set when the server refused, such as "over_budget"
+    readonly field?: string, // the form field it is about
   ) {
     super(message);
   }
@@ -32,28 +34,19 @@ async function send(path: string, method = "GET", body?: unknown): Promise<Respo
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError("Can't reach the server. Check your connection and try again.", 0);
+    throw new ApiError("Can’t reach Twiggy. Check your internet connection and try again.", 0);
   }
   if (!response.ok) {
     const problem = await response.json().catch(() => null);
-    throw new ApiError(errorMessage(problem), response.status, problem?.error?.code);
+    const { message, field } = explain(response.status, problem);
+    throw new ApiError(message, response.status, problem?.error?.code, field);
   }
   return response;
 }
 
-/** The API has three error shapes: a refusal, a plain message, and a list of invalid fields. */
-function errorMessage(body: {
-  error?: { message: string };
-  detail?: string | { loc: (string | number)[]; msg: string }[];
-} | null): string {
-  if (body?.error) return body.error.message;
-  if (typeof body?.detail === "string") return body.detail;
-  if (body?.detail?.[0]) {
-    const { loc, msg } = body.detail[0];
-    return `Please check the ${String(loc.at(-1)).replaceAll("_", " ")}: ${msg}.`;
-  }
-  return "Something went wrong. Please try again.";
-}
+/** The words to show for anything that went wrong. Only our own errors are written for people. */
+export const plainError = (problem: unknown): string =>
+  problem instanceof ApiError ? problem.message : "Something went wrong. Please refresh the page and try again.";
 
 /** Reads are tried twice, because a connection can drop at a bad moment. Only reads:
  *  repeating a failed order could place it twice. */
@@ -125,7 +118,9 @@ export async function* chat(conversationId: string, message: string): AsyncGener
   const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
   let waiting = "";
   while (true) {
-    const { done, value } = await reader.read();
+    const { done, value } = await reader.read().catch(() => {
+      throw new ApiError("The connection dropped before Genie finished. Check your cart and orders, then ask again.", 0);
+    });
     if (done) return;
     waiting += value;
     // Events end with a blank line. A chunk can stop mid-event, so keep the rest for later.

@@ -110,12 +110,13 @@ function Confirm({ preview, busy, onPlace }: ConfirmProps) {
   const [accepted, setAccepted] = useState(false);
   const needsTotal = preview.acknowledgement_required.some((need) => need.startsWith("acknowledged_total"));
   const risky = preview.unverified_allergens.map(plain).join(", ");
-  const totalMatches = typed.replace(/\D/g, "") === String(preview.total);
+  const digits = typed.replace(/\D/g, "");
+  const totalMatches = digits === String(preview.total);
   const ready = (!needsTotal || totalMatches) && (!risky || accepted);
 
   function confirm(event: React.FormEvent) {
     event.preventDefault();
-    if (ready) onPlace(preview, needsTotal ? Number(typed.replace(/\D/g, "")) : null, accepted);
+    if (ready) onPlace(preview, needsTotal ? Number(digits) : null, accepted);
   }
 
   return (
@@ -131,7 +132,10 @@ function Confirm({ preview, busy, onPlace }: ConfirmProps) {
         <label className="text-[15px]">
           Type the total to confirm
           <input value={typed} onChange={(event) => setTyped(event.target.value)} inputMode="numeric"
-            autoComplete="off" placeholder="Total in rupees" className="field mt-1" />
+            autoComplete="off" placeholder="Total in rupees" className="field mt-1" aria-describedby="total-note" />
+          <span id="total-note" aria-live="polite" className="text-chilli">
+            {!totalMatches && digits.length >= String(preview.total).length && "That isn’t the total shown above."}
+          </span>
         </label>
       )}
       <button className="button-main" disabled={busy || !ready}>Place order, {rupees(preview.total)}</button>

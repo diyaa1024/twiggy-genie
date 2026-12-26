@@ -6,7 +6,7 @@ import { DishPicture } from "@/components/DishPicture";
 import { HungryAgain } from "@/components/HungryAgain";
 import { OrderPanel } from "@/components/OrderPanel";
 import { Banner, Panel } from "@/components/Panel";
-import { getOrders } from "@/lib/api";
+import { getOrders, plainError } from "@/lib/api";
 import { day, rupees } from "@/lib/format";
 import type { Order } from "@/lib/types";
 import { isActive } from "@/lib/useGenie";
@@ -16,7 +16,7 @@ export default function OrdersPage() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(
-    () => getOrders().then(setOrders).catch((problem: Error) => setError(problem.message)),
+    () => getOrders().then(setOrders).catch((problem) => setError(plainError(problem))),
     [],
   );
   useEffect(() => {

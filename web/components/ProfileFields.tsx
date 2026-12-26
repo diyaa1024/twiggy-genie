@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { getLocalities } from "@/lib/api";
+import { typedAllergies, type FieldErrors } from "@/lib/checkForm";
 import { plain } from "@/lib/format";
 import type { Diet, Profile, ProfileInput } from "@/lib/types";
+import { FieldNote, TextField } from "./TextField";
 
 const DIETS: [Diet, string][] = [
   ["veg", "Vegetarian"],
@@ -14,23 +16,19 @@ const DIETS: [Diet, string][] = [
 // The allergens every restaurant declares, so Genie can truly check them.
 const ALLERGENS = ["peanut", "tree_nut", "dairy", "gluten", "soy", "egg", "shellfish"];
 
-/** Reads the fields below from their form. */
+/** Reads the fields below from their form, once checkForm has passed it. */
 export function readProfile(form: HTMLFormElement): ProfileInput {
   const data = new FormData(form);
-  const typed = String(data.get("other_allergies")).split(",");
-  const budget = Number(data.get("budget"));
   return {
     diet: data.get("diet") as Diet,
-    allergens: [...data.getAll("allergens").map(String), ...typed]
-      .map((word) => word.trim())
-      .filter(Boolean),
-    default_budget: budget > 0 ? budget : null,
+    allergens: [...data.getAll("allergens").map(String), ...typedAllergies(String(data.get("other_allergies")))],
+    default_budget: Number(data.get("budget")) || null, // empty means no usual budget
     city: String(data.get("city")),
     locality: String(data.get("locality")),
   };
 }
 
-export function ProfileFields({ saved }: { saved?: Profile }) {
+export function ProfileFields({ saved, errors }: { saved?: Profile; errors: FieldErrors }) {
   const [localities, setLocalities] = useState<Record<string, string[]>>({});
   const [chosenCity, setCity] = useState(saved?.city);
   const [failed, setFailed] = useState(false);
@@ -64,18 +62,16 @@ export function ProfileFields({ saved }: { saved?: Profile }) {
               checked={saved?.allergens.includes(name) ?? false} />
           ))}
         </div>
-        <label className="allergy-others mt-3 block">
-          <span className="text-soft">Others, separated by commas. Restaurants don’t list these,
-            so Genie will warn you before each order.</span>
-          <input name="other_allergies" className="field mt-1" autoComplete="off"
-            defaultValue={saved?.unverified_allergens.map(plain).join(", ")} placeholder="mushroom, fish" />
-        </label>
+        <TextField name="other_allergies" className="allergy-others mt-3" autoComplete="off" placeholder="mushroom, fish"
+          defaultValue={saved?.unverified_allergens.map(plain).join(", ")} error={errors.other_allergies}
+          label={<span className="text-soft">Others, separated by commas. Restaurants don’t list these,
+            so Genie will warn you before each order.</span>} />
       </fieldset></div>
 
       <div className="place-fields grid gap-4 sm:grid-cols-2">
         <label>
           <span className="font-semibold">City</span>
-          <select name="city" required className="field mt-1" value={city ?? ""}
+          <select name="city" className="field mt-1" value={city ?? ""}
             onChange={(event) => setCity(event.target.value)}>
             {cities.map((name) => <option key={name}>{name}</option>)}
           </select>
@@ -83,20 +79,20 @@ export function ProfileFields({ saved }: { saved?: Profile }) {
         <label>
           <span className="font-semibold">Area</span>
           {/* The key resets the choice when the city changes. */}
-          <select name="locality" required className="field mt-1" key={`${city} ${cities.length}`}
+          <select name="locality" className="field mt-1" key={`${city} ${cities.length}`}
             defaultValue={saved?.city === city ? saved?.locality : undefined}>
             {(localities[city ?? ""] ?? []).map((name) => <option key={name}>{name}</option>)}
           </select>
         </label>
+        <div className="col-span-full -mt-4">
+          <FieldNote id="city-note" error={failed ? "Can’t load the cities. Please refresh the page." : errors.city} />
+        </div>
       </div>
-      {failed && <p role="alert" className="text-chilli">Can’t load the cities. Please refresh the page.</p>}
 
-      <label className="budget-field">
-        <span className="font-semibold">Usual budget for an order, in rupees</span>
-        <input name="budget" type="number" inputMode="numeric" min={1} max={100000} className="field mt-1"
-          defaultValue={saved ? (saved.default_budget ?? "") : 500} />
-        <span className="text-soft">Above this, Genie asks you to type the total before ordering.</span>
-      </label>
+      <TextField name="budget" className="budget-field" type="number" inputMode="numeric"
+        defaultValue={saved ? (saved.default_budget ?? "") : 500} error={errors.budget}
+        hint="Above this, Genie asks you to type the total before ordering."
+        label={<span className="font-semibold">Usual budget for an order, in rupees</span>} />
     </>
   );
 }

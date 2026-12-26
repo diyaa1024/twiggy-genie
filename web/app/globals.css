@@ -130,6 +130,9 @@
     padding-inline: 18px;
     background: var(--color-paper);
   }
+  .field[aria-invalid="true"] {
+    border-color: var(--color-chilli);
+  }
 
   /* Login and sign-up: the form fills everything beside Genie. */
   .auth-main {

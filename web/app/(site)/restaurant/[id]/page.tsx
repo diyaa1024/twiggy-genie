@@ -8,7 +8,7 @@ import { DishRow } from "@/components/DishRow";
 import { Panel } from "@/components/Panel";
 import { useSite } from "@/lib/site";
 import { Slip } from "@/components/Slip";
-import { getMenu } from "@/lib/api";
+import { getMenu, plainError } from "@/lib/api";
 import { rupees } from "@/lib/format";
 import type { Menu } from "@/lib/types";
 import { itemsIn, totalOf } from "@/lib/useGenie";
@@ -20,7 +20,7 @@ export default function RestaurantPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    getMenu(id).then(setMenu).catch((problem: Error) => setError(problem.message));
+    getMenu(id).then(setMenu).catch((problem) => setError(plainError(problem)));
   }, [id]);
 
   if (!menu) return <main className="px-4 py-10 sm:px-8">{error ?? "Opening the menu…"}</main>;

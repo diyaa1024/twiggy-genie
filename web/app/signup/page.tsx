@@ -2,47 +2,31 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { AuthPage, FormError } from "@/components/AuthPage";
 import { ProfileFields, readProfile } from "@/components/ProfileFields";
+import { TextField } from "@/components/TextField";
 import { signUp } from "@/lib/api";
+import { useForm } from "@/lib/useForm";
 
 export default function SignUpPage() {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    setBusy(true);
-    try {
-      await signUp(String(data.get("email")), String(data.get("password")), readProfile(form));
-      router.replace("/");
-    } catch (problem) {
-      setError((problem as Error).message);
-      setBusy(false);
-    }
-  }
+  const { errors, busy, form } = useForm(async (sent) => {
+    const data = new FormData(sent);
+    await signUp(String(data.get("email")).trim(), String(data.get("password")), readProfile(sent));
+    router.replace("/");
+  });
 
   return (
     <AuthPage title="Tell Genie once, and it remembers">
-      <form onSubmit={submit} className="signup-form">
+      <form {...form} className="signup-form">
         <div className="grid gap-4 sm:grid-cols-2">
-          <label>
-            <span className="font-semibold">Email</span>
-            <input name="email" type="email" required autoComplete="email" className="field mt-1" />
-          </label>
-          <label>
-            <span className="font-semibold">Password</span>
-            <input name="password" type="password" required minLength={8} maxLength={128}
-              autoComplete="new-password" className="field mt-1" />
-            <span className="text-soft">At least 8 characters</span>
-          </label>
+          <TextField name="email" type="email" autoComplete="email" error={errors.email}
+            label={<span className="font-semibold">Email</span>} />
+          <TextField name="password" type="password" autoComplete="new-password" error={errors.password}
+            hint="At least 8 characters" label={<span className="font-semibold">Password</span>} />
         </div>
-        <ProfileFields />
-        <FormError message={error} />
+        <ProfileFields errors={errors} />
+        <FormError message={errors.form} />
         <button className="button-main" disabled={busy}>{busy ? "Creating…" : "Create account"}</button>
       </form>
       <p className="mt-6">

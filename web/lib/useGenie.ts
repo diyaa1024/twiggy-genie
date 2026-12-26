@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ApiError, cancelOrder, chat, getCart, getOrder, getOrders, placeOrder, previewOrder, setQuantity,
+  ApiError, cancelOrder, chat, getCart, getOrder, getOrders, placeOrder, plainError, previewOrder, setQuantity,
   type CartOptions,
 } from "./api";
 import { loadChat, saveChat, withEvent, type ChatItem } from "./chatLog";
@@ -33,7 +33,7 @@ export function useGenie(onLoggedOut: () => void) {
   const fail = useCallback(
     (problem: unknown, show: (message: string) => void) => {
       if (problem instanceof ApiError && problem.status === 401) onLoggedOut();
-      else show(problem instanceof Error ? problem.message : "Something went wrong.");
+      else show(plainError(problem));
     },
     [onLoggedOut],
   );

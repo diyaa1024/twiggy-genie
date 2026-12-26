@@ -8,7 +8,7 @@ import { Hero } from "@/components/Hero";
 import { RestaurantCard } from "@/components/RestaurantCard";
 import { SiteBar } from "@/components/TopBar";
 import { foodRules, useSite } from "@/lib/site";
-import { getRestaurants } from "@/lib/api";
+import { getRestaurants, plainError } from "@/lib/api";
 import { takeWish } from "@/lib/chatLog";
 import type { Restaurant } from "@/lib/types";
 import { isActive } from "@/lib/useGenie";
@@ -31,7 +31,7 @@ export default function HomePage() {
         if (!query) setCuisines([...new Set(restaurants.map((restaurant) => restaurant.cuisine))].sort());
         setError(null);
       })
-      .catch((problem: Error) => current && setError(problem.message));
+      .catch((problem) => current && setError(plainError(problem)));
     return () => {
       current = false;
     };
